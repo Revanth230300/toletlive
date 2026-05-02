@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none">
-  <rect width="40" height="40" x="4" y="4" rx="10" fill="#0066FF"/>
-  <path d="M24 10L12 20v16h8v-8h8v8h8V20L24 10z" fill="white"/>
-  <text x="54" y="33" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#0066FF" letter-spacing="-0.5">HomeVista</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none">
+  <rect width="40" height="40" x="4" y="4" rx="10" fill="#006241"/>
+  <path d="M24 9L10 19.5H14V39H34V19.5H38L24 9Z" fill="white"/>
+  <circle cx="24" cy="26" r="4.5" fill="#006241"/>
+  <path d="M21.2 30L20.5 37H27.5L26.8 30Z" fill="#006241"/>
+  <text x="54" y="33" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#006241" letter-spacing="-0.5">tolet.live</text>
 </svg>

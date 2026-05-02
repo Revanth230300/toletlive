@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { Building2, Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { LogoIcon } from "@/components/layout/logo-icon";
 
 export function Footer() {
   return (
@@ -9,7 +10,7 @@ export function Footer() {
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: "#00754A" }}>
-                <Building2 className="h-5 w-5 text-white" />
+                <LogoIcon className="h-5 w-5" />
               </div>
               <span className="font-bold text-xl tracking-tight text-white">
                 tolet.live

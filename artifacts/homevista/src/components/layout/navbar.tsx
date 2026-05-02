@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
-import { Building2, User, Menu, Moon, Sun, Plus, LogOut, Heart, LayoutDashboard, Sparkles } from "lucide-react";
+import { User, Menu, Moon, Sun, Plus, LogOut, Heart, LayoutDashboard, Sparkles } from "lucide-react";
+import { LogoIcon } from "@/components/layout/logo-icon";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -33,7 +34,7 @@ export function Navbar() {
               className="flex h-8 w-8 items-center justify-center"
               style={{ backgroundColor: "#006241", borderRadius: "8px" }}
             >
-              <Building2 className="h-5 w-5 text-white" />
+              <LogoIcon className="h-5 w-5" />
             </div>
             <span className="hidden font-bold sm:inline-block text-xl" style={{ color: "#006241", letterSpacing: "-0.02em" }}>
               tolet.live
@@ -187,7 +188,7 @@ export function Navbar() {
               <div className="flex flex-col gap-6 py-6">
                 <Link href="/" className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: "#006241" }}>
-                    <Building2 className="h-5 w-5 text-white" />
+                    <LogoIcon className="h-5 w-5" />
                   </div>
                   <span className="font-bold text-xl" style={{ color: "#006241" }}>tolet.live</span>
                 </Link>
