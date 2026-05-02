@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HomeVista Real Estate API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: properties
+    description: Property listings
+  - name: cities
+    description: City information
+  - name: projects
+    description: Trending real estate projects
+  - name: developers
+    description: Featured developers
+  - name: trends
+    description: Price trends
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,175 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List properties with filters
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: bhk
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: verified
+          in: query
+          schema:
+            type: boolean
+        - name: forRent
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyList"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Post a new property listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "201":
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/summary:
+    get:
+      operationId: getPropertySummary
+      tags: [properties]
+      summary: Get summary stats for all properties
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertySummary"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get property details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+
+  /cities:
+    get:
+      operationId: listCities
+      tags: [cities]
+      summary: List top cities
+      responses:
+        "200":
+          description: List of cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/City"
+
+  /projects/trending:
+    get:
+      operationId: listTrendingProjects
+      tags: [projects]
+      summary: List trending real estate projects
+      responses:
+        "200":
+          description: Trending projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
+  /developers/featured:
+    get:
+      operationId: listFeaturedDevelopers
+      tags: [developers]
+      summary: List featured developers
+      responses:
+        "200":
+          description: Featured developers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Developer"
+
+  /price-trends:
+    get:
+      operationId: getPriceTrends
+      tags: [trends]
+      summary: Get price trend data by city
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Price trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PriceTrend"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +211,270 @@ components:
       required:
         - status
 
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        pricePerSqft:
+          type: number
+        bhk:
+          type: string
+        area:
+          type: number
+        city:
+          type: string
+        locality:
+          type: string
+        address:
+          type: string
+        propertyType:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        verified:
+          type: boolean
+        forRent:
+          type: boolean
+        furnishing:
+          type: string
+        floor:
+          type: integer
+        totalFloors:
+          type: integer
+        facing:
+          type: string
+        postedAt:
+          type: string
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+        - id
+        - title
+        - price
+        - bhk
+        - area
+        - city
+        - locality
+        - propertyType
+        - verified
+        - forRent
+        - images
+        - amenities
+        - postedAt
+
+    PropertyList:
+      type: object
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - properties
+        - total
+        - page
+        - limit
+        - totalPages
+
+    CreatePropertyBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        bhk:
+          type: string
+        area:
+          type: number
+        city:
+          type: string
+        locality:
+          type: string
+        address:
+          type: string
+        propertyType:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        forRent:
+          type: boolean
+        furnishing:
+          type: string
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+      required:
+        - title
+        - price
+        - bhk
+        - area
+        - city
+        - locality
+        - propertyType
+        - forRent
+        - contactName
+        - contactPhone
+
+    PropertySummary:
+      type: object
+      properties:
+        totalProperties:
+          type: integer
+        totalForSale:
+          type: integer
+        totalForRent:
+          type: integer
+        verifiedCount:
+          type: integer
+        citiesCount:
+          type: integer
+        avgPrice:
+          type: number
+      required:
+        - totalProperties
+        - totalForSale
+        - totalForRent
+        - verifiedCount
+        - citiesCount
+        - avgPrice
+
+    City:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        state:
+          type: string
+        imageUrl:
+          type: string
+        propertiesCount:
+          type: integer
+        avgPrice:
+          type: number
+      required:
+        - id
+        - name
+        - state
+        - propertiesCount
+        - avgPrice
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        developerName:
+          type: string
+        city:
+          type: string
+        locality:
+          type: string
+        priceRange:
+          type: string
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: string
+        launchYear:
+          type: integer
+        possession:
+          type: string
+        rating:
+          type: number
+        unitsTotal:
+          type: integer
+        verified:
+          type: boolean
+      required:
+        - id
+        - name
+        - developerName
+        - city
+        - locality
+        - priceRange
+        - propertyTypes
+        - possession
+        - verified
+
+    Developer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        logoUrl:
+          type: string
+        yearsActive:
+          type: integer
+        projectsCompleted:
+          type: integer
+        cities:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+      required:
+        - id
+        - name
+        - yearsActive
+        - projectsCompleted
+        - cities
+        - rating
+
+    PriceTrend:
+      type: object
+      properties:
+        month:
+          type: string
+        city:
+          type: string
+        avgPricePerSqft:
+          type: number
+        changePercent:
+          type: number
+      required:
+        - month
+        - city
+        - avgPricePerSqft
+        - changePercent

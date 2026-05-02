@@ -1,0 +1,108 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import { propertiesTable } from "@workspace/db";
+import { ListPropertiesQueryParams, CreatePropertyBody, GetPropertyParams } from "@workspace/api-zod";
+import { eq, and, gte, lte, sql } from "drizzle-orm";
+
+const router = Router();
+
+router.get("/properties/summary", async (req, res) => {
+  try {
+    const allProps = await db.select().from(propertiesTable);
+    const totalProperties = allProps.length;
+    const totalForSale = allProps.filter((p) => !p.forRent).length;
+    const totalForRent = allProps.filter((p) => p.forRent).length;
+    const verifiedCount = allProps.filter((p) => p.verified).length;
+    const cities = new Set(allProps.map((p) => p.city));
+    const citiesCount = cities.size;
+    const avgPrice = totalProperties > 0 ? allProps.reduce((sum, p) => sum + p.price, 0) / totalProperties : 0;
+    return res.json({ totalProperties, totalForSale, totalForRent, verifiedCount, citiesCount, avgPrice });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get property summary");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/properties", async (req, res) => {
+  try {
+    const parsed = ListPropertiesQueryParams.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid query params" });
+    }
+    const { city, type, bhk, minPrice, maxPrice, verified, forRent, page = 1, limit = 12 } = parsed.data;
+
+    const conditions = [];
+    if (city) conditions.push(eq(propertiesTable.city, city));
+    if (type) conditions.push(eq(propertiesTable.propertyType, type));
+    if (bhk) conditions.push(eq(propertiesTable.bhk, bhk));
+    if (minPrice !== undefined) conditions.push(gte(propertiesTable.price, minPrice));
+    if (maxPrice !== undefined) conditions.push(lte(propertiesTable.price, maxPrice));
+    if (verified !== undefined) conditions.push(eq(propertiesTable.verified, verified));
+    if (forRent !== undefined) conditions.push(eq(propertiesTable.forRent, forRent));
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const allMatchingProps = await db.select().from(propertiesTable).where(whereClause);
+    const total = allMatchingProps.length;
+    const totalPages = Math.ceil(total / limit);
+    const offset = (page - 1) * limit;
+    const properties = allMatchingProps.slice(offset, offset + limit);
+
+    return res.json({ properties, total, page, limit, totalPages });
+  } catch (err) {
+    req.log.error({ err }, "Failed to list properties");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/properties/:id", async (req, res) => {
+  try {
+    const parsed = GetPropertyParams.safeParse({ id: Number(req.params.id) });
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid property id" });
+    }
+    const [property] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, parsed.data.id));
+    if (!property) {
+      return res.status(404).json({ error: "Property not found" });
+    }
+    return res.json(property);
+  } catch (err) {
+    req.log.error({ err }, "Failed to get property");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/properties", async (req, res) => {
+  try {
+    const parsed = CreatePropertyBody.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid request body", details: parsed.error });
+    }
+    const data = parsed.data;
+    const [property] = await db.insert(propertiesTable).values({
+      title: data.title,
+      description: data.description,
+      price: data.price,
+      bhk: data.bhk,
+      area: data.area,
+      city: data.city,
+      locality: data.locality,
+      address: data.address,
+      propertyType: data.propertyType,
+      amenities: data.amenities ?? [],
+      forRent: data.forRent,
+      furnishing: data.furnishing,
+      contactName: data.contactName,
+      contactPhone: data.contactPhone,
+      images: [],
+      verified: false,
+      pricePerSqft: data.price / data.area,
+    }).returning();
+    return res.status(201).json(property);
+  } catch (err) {
+    req.log.error({ err }, "Failed to create property");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+export default router;

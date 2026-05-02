@@ -1,8 +1,8 @@
-# Workspace
+# HomeVista
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Built as a pnpm monorepo with a React + Vite frontend and an Express 5 API backend.
 
 ## Stack
 
@@ -10,18 +10,55 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Frontend**: React 19 + Vite + Tailwind CSS + shadcn/ui + Wouter routing
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **API codegen**: Orval (from OpenAPI spec → React Query hooks)
+- **Build**: esbuild (CJS bundle for API server)
+- **State / themes**: TanStack Query, next-themes (dark mode)
+- **Charts**: Recharts (price trends)
+
+## Artifacts
+
+- **HomeVista frontend** (`artifacts/homevista`) — React + Vite app served at `/`
+- **API Server** (`artifacts/api-server`) — Express 5 REST API served at `/api`
+
+## Pages
+
+- `/` — Homepage: hero search, trending projects, featured properties, top cities, price trends, featured developers
+- `/properties` — Browse all listings with sidebar filters (city, BHK, price, type, verified, furnishing)
+- `/properties/:id` — Property detail: image gallery, specs, amenities, EMI calculator, contact
+- `/post-property` — Multi-step form to post a new listing
+
+## API Endpoints
+
+- `GET /api/properties` — List with filters (city, type, bhk, minPrice, maxPrice, verified, forRent, page, limit)
+- `GET /api/properties/summary` — Aggregate stats
+- `GET /api/properties/:id` — Property detail
+- `POST /api/properties` — Create listing
+- `GET /api/cities` — Top cities
+- `GET /api/projects/trending` — Trending projects
+- `GET /api/developers/featured` — Featured developers
+- `GET /api/price-trends` — Price trend data (filterable by city)
+
+## Database Tables
+
+- `properties` — 20 seeded listings across 6 Indian cities
+- `cities` — 6 top cities (Bengaluru, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR)
+- `projects` — 6 trending developer projects
+- `developers` — 6 featured developers (Sobha, DLF, Godrej, Prestige, Brigade, Lodha)
+- `price_trends` — Monthly price per sqft data for Bengaluru, Mumbai, Pune
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec (note: after codegen, manually set `lib/api-zod/src/index.ts` to `export * from "./generated/api";` to avoid duplicate exports)
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Brand
+
+- Primary color: `#0066FF` (electric blue)
+- Dark mode: fully supported via next-themes
+- Indian price formatting: ₹L and ₹Cr notation
