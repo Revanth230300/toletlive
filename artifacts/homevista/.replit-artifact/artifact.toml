@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "HomeVista"
+title = "tolet.live"
 version = "1.0.0"
 id = "artifacts/homevista"
 router = "path"
