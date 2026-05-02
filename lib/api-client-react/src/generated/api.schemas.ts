@@ -217,6 +217,65 @@ export interface PriceTrend {
   changePercent: number;
 }
 
+export interface VerificationPhoto {
+  objectPath: string;
+  url?: string | null;
+  lat: number;
+  long: number;
+  accuracy: number;
+  distanceMeters: number;
+  timestamp: string;
+  captureIndex: number;
+}
+
+export interface CreateVerificationBody {
+  targetLat: number;
+  targetLong: number;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  photos: VerificationPhoto[];
+}
+
+export type VerificationBadge =
+  | (typeof VerificationBadge)[keyof typeof VerificationBadge]
+  | null;
+
+export const VerificationBadge = {
+  "fully-verified": "fully-verified",
+  "geo-verified": "geo-verified",
+  "partially-verified": "partially-verified",
+  attempted: "attempted",
+} as const;
+
+export type VerificationStatus =
+  (typeof VerificationStatus)[keyof typeof VerificationStatus];
+
+export const VerificationStatus = {
+  pending: "pending",
+  "in-progress": "in-progress",
+  completed: "completed",
+  failed: "failed",
+} as const;
+
+export interface Verification {
+  id: number;
+  propertyId: number;
+  userId: string;
+  targetLat: number;
+  targetLong: number;
+  photos: VerificationPhoto[];
+  photoCount: number;
+  minDistanceMeters?: number | null;
+  avgAccuracyMeters?: number | null;
+  score: number;
+  badge?: VerificationBadge;
+  status: VerificationStatus;
+  completedAt?: string | null;
+  createdAt: string;
+}
+
 export interface AiRecommendRequest {
   city?: string;
   forRent?: boolean;

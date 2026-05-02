@@ -48,6 +48,7 @@ import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { PropertyMap, NearbyPlaces } from "@/components/property-map";
+import { InstaVerify } from "@/components/insta-verify";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -359,6 +360,18 @@ export default function PropertyDetail() {
                 </div>
               </div>
             )}
+
+            {/* ── InstaVerify ── */}
+            <div>
+              <h2 className="text-xl font-bold mb-4">On-Site Verification</h2>
+              <InstaVerify
+                propertyId={property.id}
+                propertyLat={property.latitude}
+                propertyLong={property.longitude}
+                propertyLocality={property.locality}
+                propertyCity={property.city}
+              />
+            </div>
 
             {/* ── Location ── */}
             <div>

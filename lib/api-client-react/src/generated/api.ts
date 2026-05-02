@@ -23,6 +23,7 @@ import type {
   City,
   CreateEnquiryBody,
   CreatePropertyBody,
+  CreateVerificationBody,
   DeleteProperty200,
   Developer,
   Enquiry,
@@ -42,6 +43,7 @@ import type {
   UpdatePropertyBody,
   UpdatePropertyStatusBody,
   UpsertSubscriptionBody,
+  Verification,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1064,6 +1066,180 @@ export const useUpdatePropertyStatus = <
 > => {
   return useMutation(getUpdatePropertyStatusMutationOptions(options));
 };
+
+/**
+ * @summary Submit on-site geo-verification with tagged photos
+ */
+export const getCreateVerificationUrl = (id: number) => {
+  return `/api/properties/${id}/verifications`;
+};
+
+export const createVerification = async (
+  id: number,
+  createVerificationBody: CreateVerificationBody,
+  options?: RequestInit,
+): Promise<Verification> => {
+  return customFetch<Verification>(getCreateVerificationUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createVerificationBody),
+  });
+};
+
+export const getCreateVerificationMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createVerification>>,
+    TError,
+    { id: number; data: BodyType<CreateVerificationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createVerification>>,
+  TError,
+  { id: number; data: BodyType<CreateVerificationBody> },
+  TContext
+> => {
+  const mutationKey = ["createVerification"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createVerification>>,
+    { id: number; data: BodyType<CreateVerificationBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createVerification(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateVerificationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createVerification>>
+>;
+export type CreateVerificationMutationBody = BodyType<CreateVerificationBody>;
+export type CreateVerificationMutationError = ErrorType<void>;
+
+/**
+ * @summary Submit on-site geo-verification with tagged photos
+ */
+export const useCreateVerification = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createVerification>>,
+    TError,
+    { id: number; data: BodyType<CreateVerificationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createVerification>>,
+  TError,
+  { id: number; data: BodyType<CreateVerificationBody> },
+  TContext
+> => {
+  return useMutation(getCreateVerificationMutationOptions(options));
+};
+
+/**
+ * @summary Get best verification record for a property
+ */
+export const getGetVerificationUrl = (id: number) => {
+  return `/api/properties/${id}/verification`;
+};
+
+export const getVerification = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Verification> => {
+  return customFetch<Verification>(getGetVerificationUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVerificationQueryKey = (id: number) => {
+  return [`/api/properties/${id}/verification`] as const;
+};
+
+export const getGetVerificationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVerification>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVerification>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetVerificationQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVerification>>> = ({
+    signal,
+  }) => getVerification(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVerification>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVerificationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVerification>>
+>;
+export type GetVerificationQueryError = ErrorType<void>;
+
+/**
+ * @summary Get best verification record for a property
+ */
+
+export function useGetVerification<
+  TData = Awaited<ReturnType<typeof getVerification>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVerification>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVerificationQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List top cities

@@ -7,3 +7,4 @@ export * from "./enquiries";
 export * from "./subscriptions";
 export * from "./conversations";
 export * from "./messages";
+export * from "./verifications";

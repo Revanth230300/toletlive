@@ -326,6 +326,58 @@ paths:
         "404":
           description: Not found
 
+  /properties/{id}/verifications:
+    post:
+      operationId: createVerification
+      tags: [properties]
+      summary: Submit on-site geo-verification with tagged photos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVerificationBody"
+      responses:
+        "201":
+          description: Verification created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+        "400":
+          description: Invalid input
+        "401":
+          description: Unauthorized
+        "404":
+          description: Property not found
+
+  /properties/{id}/verification:
+    get:
+      operationId: getVerification
+      tags: [properties]
+      summary: Get best verification record for a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Verification record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+        "404":
+          description: No verification found
+
   /cities:
     get:
       operationId: listCities
@@ -925,6 +977,104 @@ components:
         - city
         - avgPricePerSqft
         - changePercent
+
+    VerificationPhoto:
+      type: object
+      properties:
+        objectPath:
+          type: string
+        url:
+          type: string
+          nullable: true
+        lat:
+          type: number
+        long:
+          type: number
+        accuracy:
+          type: number
+        distanceMeters:
+          type: number
+        timestamp:
+          type: string
+        captureIndex:
+          type: integer
+      required:
+        - objectPath
+        - lat
+        - long
+        - accuracy
+        - distanceMeters
+        - timestamp
+        - captureIndex
+
+    CreateVerificationBody:
+      type: object
+      properties:
+        targetLat:
+          type: number
+        targetLong:
+          type: number
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/VerificationPhoto"
+          minItems: 1
+          maxItems: 8
+      required:
+        - targetLat
+        - targetLong
+        - photos
+
+    Verification:
+      type: object
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        userId:
+          type: string
+        targetLat:
+          type: number
+        targetLong:
+          type: number
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/VerificationPhoto"
+        photoCount:
+          type: integer
+        minDistanceMeters:
+          type: number
+          nullable: true
+        avgAccuracyMeters:
+          type: number
+          nullable: true
+        score:
+          type: integer
+        badge:
+          type: string
+          nullable: true
+          enum: [fully-verified, geo-verified, partially-verified, attempted]
+        status:
+          type: string
+          enum: [pending, in-progress, completed, failed]
+        completedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - propertyId
+        - userId
+        - targetLat
+        - targetLong
+        - photos
+        - photoCount
+        - score
+        - status
+        - createdAt
 
     AiRecommendRequest:
       type: object

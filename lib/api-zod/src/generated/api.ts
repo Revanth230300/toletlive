@@ -350,6 +350,72 @@ export const UpdatePropertyStatusResponse = zod.object({
 });
 
 /**
+ * @summary Submit on-site geo-verification with tagged photos
+ */
+export const CreateVerificationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const createVerificationBodyPhotosMax = 8;
+
+export const CreateVerificationBody = zod.object({
+  targetLat: zod.number(),
+  targetLong: zod.number(),
+  photos: zod
+    .array(
+      zod.object({
+        objectPath: zod.string(),
+        url: zod.string().nullish(),
+        lat: zod.number(),
+        long: zod.number(),
+        accuracy: zod.number(),
+        distanceMeters: zod.number(),
+        timestamp: zod.string(),
+        captureIndex: zod.number(),
+      }),
+    )
+    .min(1)
+    .max(createVerificationBodyPhotosMax),
+});
+
+/**
+ * @summary Get best verification record for a property
+ */
+export const GetVerificationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetVerificationResponse = zod.object({
+  id: zod.number(),
+  propertyId: zod.number(),
+  userId: zod.string(),
+  targetLat: zod.number(),
+  targetLong: zod.number(),
+  photos: zod.array(
+    zod.object({
+      objectPath: zod.string(),
+      url: zod.string().nullish(),
+      lat: zod.number(),
+      long: zod.number(),
+      accuracy: zod.number(),
+      distanceMeters: zod.number(),
+      timestamp: zod.string(),
+      captureIndex: zod.number(),
+    }),
+  ),
+  photoCount: zod.number(),
+  minDistanceMeters: zod.number().nullish(),
+  avgAccuracyMeters: zod.number().nullish(),
+  score: zod.number(),
+  badge: zod
+    .enum(["fully-verified", "geo-verified", "partially-verified", "attempted"])
+    .nullish(),
+  status: zod.enum(["pending", "in-progress", "completed", "failed"]),
+  completedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+/**
  * @summary List top cities
  */
 export const ListCitiesResponseItem = zod.object({

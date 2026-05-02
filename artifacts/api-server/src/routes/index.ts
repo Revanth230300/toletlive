@@ -8,11 +8,13 @@ import priceTrendsRouter from "./priceTrends";
 import storageRouter from "./storage";
 import subscriptionsRouter from "./subscriptions";
 import aiRouter from "./ai";
+import verificationRouter from "./verification";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(propertiesRouter);
+router.use(verificationRouter);
 router.use(citiesRouter);
 router.use(projectsRouter);
 router.use(developersRouter);

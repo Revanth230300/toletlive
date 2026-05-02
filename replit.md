@@ -1,8 +1,8 @@
-# HomeVista
+# tolet.live
 
 ## Overview
 
-HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Built as a pnpm monorepo with a React + Vite frontend and an Express 5 API backend.
+tolet.live is a full-stack Indian real estate portal. Built as a pnpm monorepo with a React + Vite frontend and an Express 5 API backend.
 
 ## Stack
 
@@ -21,14 +21,14 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 
 ## Artifacts
 
-- **HomeVista frontend** (`artifacts/homevista`) — React + Vite app served at `/`
+- **tolet.live frontend** (`artifacts/homevista`) — React + Vite app served at `/`
 - **API Server** (`artifacts/api-server`) — Express 5 REST API served at `/api`
 
 ## Pages
 
 - `/` — Homepage: hero search, trending projects, featured properties, top cities, price trends, featured developers
 - `/properties` — Browse all listings with sidebar filters (city, BHK, price, type, verified, furnishing)
-- `/properties/:id` — Property detail: image gallery, specs, amenities, EMI calculator, contact
+- `/properties/:id` — Property detail: image gallery, specs, amenities, InstaVerify, EMI calculator, contact
 - `/post-property` — Multi-step form to post a new listing
 
 ## API Endpoints
@@ -37,11 +37,43 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - `GET /api/properties/summary` — Aggregate stats
 - `GET /api/properties/:id` — Property detail
 - `POST /api/properties` — Create listing
+- `GET /api/properties/:id/verification` — Get best on-site verification record for a property
+- `POST /api/properties/:id/verifications` — Submit on-site verification with geo-tagged photos (requires Clerk auth)
 - `GET /api/cities` — Top cities
 - `GET /api/projects/trending` — Trending projects
 - `GET /api/developers/featured` — Featured developers
 - `GET /api/price-trends` — Price trend data (filterable by city)
 - `POST /api/ai/recommend` — AI-powered property recommendations (OpenAI gpt-5.4); accepts city, forRent, budget, bhk, lifestyle[] and returns top-5 ranked properties with match scores and personalised explanations
+
+## InstaVerify Feature
+
+On-site GPS photo verification flow on each property detail page.
+
+**Component**: `artifacts/homevista/src/components/insta-verify.tsx`
+**Backend route**: `artifacts/api-server/src/routes/verification.ts`
+**DB table**: `verifications`
+
+**User flow** (7 steps in a full-screen modal):
+1. **Landing** — explains the feature, shows existing badge if any
+2. **Location Picker** — Leaflet map with draggable marker; user confirms exact property coords
+3. **GPS Check** — `navigator.geolocation` with `enableHighAccuracy: true, maximumAge: 0`; blocks if user is >100m from pin; shows live distance and accuracy
+4. **Camera** — `getUserMedia({ facingMode: 'environment' })`; live GPS overlay; capture up to 5 photos; blocks capture if distance >100m at moment of capture
+5. **Preview** — photo grid with GPS metadata overlay; delete and add more; retry upload on error
+6. **Uploading** — compresses each photo via canvas (max 1200px, 0.82 JPEG quality); uploads to Replit Object Storage via presigned URL; shows progress bar
+7. **Result** — animated score ring (0–100), badge, stats (photo count, min distance, avg GPS accuracy)
+
+**Verification Score** (server-side):
+- 10 base points
+- +12 per photo within 100m (max 5 photos = 60)
+- +10 if all photos within 50m and ≥2 photos
+- +15 if avg GPS accuracy <10m, +10 if <25m, +5 if <50m
+- Max: 95 → capped at 100
+
+**Badges**: `fully-verified` (≥80), `geo-verified` (≥60), `partially-verified` (≥40), `attempted` (<40)
+
+**GPS spoofing hardening**: `maximumAge: 0` (no cached readings), `enableHighAccuracy: true`, GPS is re-checked before every photo capture (not just at step entry), accuracy shown to user.
+
+**Side effect**: if score ≥ 60, the property's `verified` flag is set to `true` in the DB.
 
 ## AI Features
 
@@ -49,22 +81,28 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - Uses Replit AI Integrations (OpenAI) — no API key required, billed to credits
 - Integration libs: `lib/integrations-openai-ai-server` (server client + batch utilities), `lib/integrations-openai-ai-react` (voice hooks — not yet used)
 - Env vars auto-set: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`
-- After codegen, `lib/api-zod/src/index.ts` must export only `./generated/api` (not `./generated/api.schemas` — that file doesn't exist in this project's orval config)
+
+## Codegen Notes
+
+- Run: `pnpm --filter @workspace/api-spec run codegen`
+- The `zod` orval output uses `mode: "single"` with a direct file target (no workspace barrel) to avoid a stale `api.schemas.ts` reference. `lib/api-zod/src/index.ts` exports only `./generated/api`.
+- The `api-client-react` output uses `mode: "split"` and generates both `api.ts` + `api.schemas.ts`.
 
 ## Database Tables
 
-- `properties` — 22 seeded listings across 6 Indian cities (Bengaluru, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR)
-- `cities` — 6 top cities (Bengaluru, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR)
+- `properties` — 22 seeded listings across 6 Indian cities
+- `cities` — 6 top cities
 - `projects` — 6 trending developer projects
 - `developers` — 6 featured developers (Sobha, DLF, Godrej, Prestige, Brigade, Lodha)
-- `price_trends` — Monthly price per sqft data for Bengaluru, Mumbai, Pune
-- `subscriptions` — User subscription records (plan: free/pro/premium, status, expiry)
+- `price_trends` — Monthly price per sqft data
+- `subscriptions` — User subscription records (plan: free/pro/premium)
+- `verifications` — On-site verification records with geo-tagged photo metadata and scores
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec (note: after codegen, manually set `lib/api-zod/src/index.ts` to `export * from "./generated/api";` to avoid duplicate exports)
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 
 ## Authentication
@@ -72,15 +110,14 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - **Provider**: Replit-managed Clerk (whitelabel)
 - **Packages**: `@clerk/react` + `@clerk/themes` (frontend), `@clerk/express` + `http-proxy-middleware` (backend)
 - **Proxy middleware**: `artifacts/api-server/src/middlewares/clerkProxyMiddleware.ts` — proxies at `/api/__clerk`, active in production only
-- **ClerkProvider**: wraps the app in `App.tsx` with `shadcn` theme, HomeVista branding, blue color variables
+- **ClerkProvider**: wraps the app in `App.tsx` with `shadcn` theme, tolet.live branding, green color variables
 - **Routes**: `/sign-in/*?` and `/sign-up/*?` — custom branded sign-in/sign-up pages
-- **Navbar**: shows user avatar + dropdown (My Listings, Saved Properties, Sign Out) when signed in; "Sign In" button when signed out
-- **Dev fix**: `clerk.browser.js` (v6.7.9) is copied to `public/` and served locally to avoid CDN blocks. It is passed via `__internal_clerkJSUrl` prop (the correct internal prop that `@clerk/react` reads — `clerkJSUrl` is silently ignored). The Clerk FAPI (`vocal-tiger-60.clerk.accounts.dev`) takes ~1.2s to respond from the Replit environment.
-- **Loading state**: `ClerkLoading`/`ClerkLoaded` wrappers show an animated skeleton card on `/sign-in` and `/sign-up` while Clerk initializes, so the page never appears blank.
-- **Logo**: `artifacts/homevista/public/logo.svg` — branded SVG used in Clerk sign-in/sign-up cards
+- **Dev fix**: `clerk.browser.js` (v6.7.9) is copied to `public/` and served locally to avoid CDN blocks. It is passed via `__internal_clerkJSUrl` prop.
 
 ## Brand
 
-- Primary color: `#0066FF` (electric blue)
+- App name: tolet.live
+- Primary color: `#006241` (deep green)
+- Logo: custom house+keyhole SVG (`artifacts/homevista/src/components/layout/logo-icon.tsx`)
 - Dark mode: fully supported via next-themes
 - Indian price formatting: ₹L and ₹Cr notation
