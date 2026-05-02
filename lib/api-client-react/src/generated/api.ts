@@ -38,6 +38,7 @@ import type {
   Property,
   PropertyList,
   PropertySummary,
+  PropertyWeather,
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
   ShortlistIds,
@@ -1392,6 +1393,93 @@ export const useToggleShortlist = <
 > => {
   return useMutation(getToggleShortlistMutationOptions(options));
 };
+
+/**
+ * @summary Get live hyperlocal weather near a property
+ */
+export const getGetPropertyWeatherUrl = (id: number) => {
+  return `/api/properties/${id}/weather`;
+};
+
+export const getPropertyWeather = async (
+  id: number,
+  options?: RequestInit,
+): Promise<PropertyWeather> => {
+  return customFetch<PropertyWeather>(getGetPropertyWeatherUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPropertyWeatherQueryKey = (id: number) => {
+  return [`/api/properties/${id}/weather`] as const;
+};
+
+export const getGetPropertyWeatherQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPropertyWeather>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyWeather>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPropertyWeatherQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPropertyWeather>>
+  > = ({ signal }) => getPropertyWeather(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPropertyWeather>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyWeatherQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyWeather>>
+>;
+export type GetPropertyWeatherQueryError = ErrorType<void>;
+
+/**
+ * @summary Get live hyperlocal weather near a property
+ */
+
+export function useGetPropertyWeather<
+  TData = Awaited<ReturnType<typeof getPropertyWeather>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyWeather>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyWeatherQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get crowd-sourced walk reports for a property

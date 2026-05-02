@@ -276,6 +276,33 @@ export interface Verification {
   createdAt: string;
 }
 
+export type PropertyWeatherWalkComfortScore =
+  (typeof PropertyWeatherWalkComfortScore)[keyof typeof PropertyWeatherWalkComfortScore];
+
+export const PropertyWeatherWalkComfortScore = {
+  good: "good",
+  ok: "ok",
+  bad: "bad",
+} as const;
+
+export interface PropertyWeather {
+  temperature?: number | null;
+  humidity?: number | null;
+  windSpeed?: number | null;
+  windDirection?: number | null;
+  windDirectionLabel?: string | null;
+  rainIntensity?: number | null;
+  rainAccumulation?: number | null;
+  aqiPm10?: number | null;
+  aqiPm25?: number | null;
+  deviceType?: number;
+  description: string;
+  heatIndex?: number | null;
+  walkComfortScore: PropertyWeatherWalkComfortScore;
+  walkComfortLabel: string;
+  fetchedAt: string;
+}
+
 export interface CreateWalkReportBody {
   destinationName: string;
   destinationKm: number;

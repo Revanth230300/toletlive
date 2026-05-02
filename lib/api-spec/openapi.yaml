@@ -416,6 +416,29 @@ paths:
         "401":
           description: Unauthorized
 
+  /properties/{id}/weather:
+    get:
+      operationId: getPropertyWeather
+      tags: [properties]
+      summary: Get live hyperlocal weather near a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Live weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyWeather"
+        "404":
+          description: No weather station found nearby
+        "503":
+          description: Weather service unavailable
+
   /properties/{id}/walk-reports:
     get:
       operationId: getWalkReports
@@ -1182,6 +1205,57 @@ components:
         - score
         - status
         - createdAt
+
+    PropertyWeather:
+      type: object
+      properties:
+        temperature:
+          type: number
+          nullable: true
+        humidity:
+          type: number
+          nullable: true
+        windSpeed:
+          type: number
+          nullable: true
+        windDirection:
+          type: number
+          nullable: true
+        windDirectionLabel:
+          type: string
+          nullable: true
+        rainIntensity:
+          type: number
+          nullable: true
+        rainAccumulation:
+          type: number
+          nullable: true
+        aqiPm10:
+          type: number
+          nullable: true
+        aqiPm25:
+          type: number
+          nullable: true
+        deviceType:
+          type: integer
+        description:
+          type: string
+        heatIndex:
+          type: number
+          nullable: true
+        walkComfortScore:
+          type: string
+          enum: [good, ok, bad]
+        walkComfortLabel:
+          type: string
+        fetchedAt:
+          type: string
+          format: date-time
+      required:
+        - description
+        - walkComfortScore
+        - walkComfortLabel
+        - fetchedAt
 
     CreateWalkReportBody:
       type: object

@@ -50,6 +50,7 @@ import { useToast } from "@/hooks/use-toast";
 import { PropertyMap, NearbyPlaces, useNearbyPlaces } from "@/components/property-map";
 import { InstaVerify } from "@/components/insta-verify";
 import { WalkTimeCalculator } from "@/components/walk-time-calculator";
+import { PropertyWeatherWidget } from "@/components/property-weather";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -392,6 +393,12 @@ export default function PropertyDetail() {
                 address={property.address}
                 onCoordsReady={(lat, lng) => setMapCoords({ lat, lng })}
               />
+            </div>
+
+            {/* ── Live Weather ── */}
+            <div>
+              <h2 className="text-xl font-bold mb-4">Live Weather Near Property</h2>
+              <PropertyWeatherWidget propertyId={property.id} />
             </div>
 
             {/* ── Nearby Places ── */}

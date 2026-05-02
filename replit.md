@@ -73,6 +73,14 @@ Bengaluru 1.72 · Delhi NCR 1.78 · Mumbai 1.68 · Hyderabad 1.62 · Chennai 1.6
 
 **NearbyPlaces refactor:** `useNearbyPlaces` is now called once in `PropertyDetail` and the result passed as props to both `<NearbyPlaces>` and `<WalkTimeCalculator>` — eliminates duplicate Overpass API calls.
 
+**Live Weather (WeatherUnion by Zomato):**
+- `GET /api/properties/:id/weather` — fetches hyperlocal weather from the nearest WeatherUnion automated station (2 km radius); requires `WEATHER_UNION_API_KEY` secret
+- Returns: temperature, feels-like (heat index via Steadman formula), humidity, wind speed + compass direction, rain intensity, rain accumulation, AQI PM10/PM2.5
+- Server-side: handles WeatherUnion's quirk of returning `status` as a string `"200"` not a number; treats zero values as null (stations report 0 for missing sensors)
+- `walkComfortScore` (good/ok/bad) + `walkComfortLabel` derived from temp+rain+humidity
+- Frontend `PropertyWeatherWidget`: skeleton loader → stat grid → walk comfort badge → rain warning banner (when raining) → WeatherUnion attribution; has manual refresh button; 3-minute stale time to limit free API quota
+- Shown above Nearby Places on every property detail page
+
 **Crowd-sourced walk reports:**
 - `walk_reports` DB table stores each user's real walk time + conditions (signals, crowd level, obstacles, distance)
 - `GET /api/properties/:id/walk-reports` — public endpoint; returns reports grouped by destination name with aggregated stats (avg, min, max, avgSignals, topCrowdLevel, topObstacles, accuracyScore)

@@ -434,6 +434,31 @@ export const ToggleShortlistResponse = zod.object({
 });
 
 /**
+ * @summary Get live hyperlocal weather near a property
+ */
+export const GetPropertyWeatherParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyWeatherResponse = zod.object({
+  temperature: zod.number().nullish(),
+  humidity: zod.number().nullish(),
+  windSpeed: zod.number().nullish(),
+  windDirection: zod.number().nullish(),
+  windDirectionLabel: zod.string().nullish(),
+  rainIntensity: zod.number().nullish(),
+  rainAccumulation: zod.number().nullish(),
+  aqiPm10: zod.number().nullish(),
+  aqiPm25: zod.number().nullish(),
+  deviceType: zod.number().optional(),
+  description: zod.string(),
+  heatIndex: zod.number().nullish(),
+  walkComfortScore: zod.enum(["good", "ok", "bad"]),
+  walkComfortLabel: zod.string(),
+  fetchedAt: zod.coerce.date(),
+});
+
+/**
  * @summary Get crowd-sourced walk reports for a property
  */
 export const GetWalkReportsParams = zod.object({
