@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Building2, CheckCircle2, ChevronRight, Home, Upload, MapPin, IndianRupee, Phone, User } from "lucide-react";
+import { Building2, CheckCircle2, ChevronRight, Home, Upload, MapPin, IndianRupee, Phone, User, X, ImageIcon, Loader2 } from "lucide-react";
 import { useCreateProperty } from "@workspace/api-client-react";
 
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,34 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+interface UploadedImage {
+  id: string;
+  name: string;
+  previewUrl: string;
+  objectPath: string | null;
+  uploading: boolean;
+  error: string | null;
+}
+
+async function uploadImageToStorage(file: File): Promise<{ objectPath: string }> {
+  const urlRes = await fetch("/api/storage/uploads/request-url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type || "image/jpeg" }),
+  });
+  if (!urlRes.ok) throw new Error("Failed to get upload URL");
+  const { uploadURL, objectPath } = await urlRes.json();
+
+  const uploadRes = await fetch(uploadURL, {
+    method: "PUT",
+    body: file,
+    headers: { "Content-Type": file.type || "image/jpeg" },
+  });
+  if (!uploadRes.ok) throw new Error("Failed to upload image");
+
+  return { objectPath };
+}
+
 export default function PostProperty() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -48,6 +76,62 @@ export default function PostProperty() {
   
   const [step, setStep] = useState(1);
   const totalSteps = 4;
+
+  const [images, setImages] = useState<UploadedImage[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const processFiles = useCallback(async (files: FileList | File[]) => {
+    const validFiles = Array.from(files).filter((f) => {
+      if (!f.type.startsWith("image/")) {
+        toast({ variant: "destructive", title: "Invalid file", description: `${f.name} is not an image.` });
+        return false;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        toast({ variant: "destructive", title: "File too large", description: `${f.name} exceeds 10MB limit.` });
+        return false;
+      }
+      return true;
+    });
+
+    setImages((prev) => {
+      const remaining = 10 - prev.length;
+      return [...prev, ...validFiles.slice(0, remaining).map((f) => ({
+        id: `${Date.now()}-${f.name}`,
+        name: f.name,
+        previewUrl: URL.createObjectURL(f),
+        objectPath: null,
+        uploading: true,
+        error: null,
+      }))];
+    });
+
+    for (const file of validFiles.slice(0, Math.max(0, 10 - images.length))) {
+      const id = `${Date.now()}-${file.name}`;
+      uploadImageToStorage(file)
+        .then(({ objectPath }) => {
+          setImages((prev) =>
+            prev.map((img) => (img.name === file.name && img.uploading ? { ...img, objectPath, uploading: false } : img))
+          );
+        })
+        .catch((err) => {
+          setImages((prev) =>
+            prev.map((img) => (img.name === file.name && img.uploading ? { ...img, uploading: false, error: err.message } : img))
+          );
+          toast({ variant: "destructive", title: "Upload failed", description: `${file.name}: ${err.message}` });
+        });
+    }
+  }, [images.length, toast]);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    processFiles(e.dataTransfer.files);
+  }, [processFiles]);
+
+  const removeImage = (id: string) => {
+    setImages((prev) => prev.filter((img) => img.id !== id));
+  };
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -85,8 +169,12 @@ export default function PostProperty() {
   };
 
   const onSubmit = (data: FormValues) => {
+    const uploadedPaths = images
+      .filter((img) => img.objectPath && !img.error)
+      .map((img) => img.objectPath as string);
+
     createProperty.mutate(
-      { data },
+      { data: { ...data, images: uploadedPaths } },
       {
         onSuccess: (response) => {
           toast({
@@ -369,15 +457,86 @@ export default function PostProperty() {
                     <Upload className="h-5 w-5 text-primary" /> Photos & More Info
                   </h2>
 
-                  <div className="border-2 border-dashed border-border rounded-xl p-8 text-center bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer group">
+                  {/* Hidden file input */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => e.target.files && processFiles(e.target.files)}
+                  />
+
+                  {/* Drop zone */}
+                  <div
+                    onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer group ${
+                      isDragging
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/50"
+                    } ${images.length >= 10 ? "opacity-50 pointer-events-none" : ""}`}
+                  >
                     <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                       <Upload className="h-8 w-8 text-primary" />
                     </div>
-                    <p className="font-semibold text-lg mb-1">Click to upload photos</p>
+                    <p className="font-semibold text-lg mb-1">
+                      {images.length >= 10 ? "Maximum 10 photos reached" : "Click to upload photos"}
+                    </p>
                     <p className="text-sm text-muted-foreground mb-4">or drag and drop here</p>
-                    <Button variant="outline" type="button" onClick={(e) => e.preventDefault()}>Browse Files</Button>
+                    <Button variant="outline" type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}>
+                      Browse Files
+                    </Button>
                     <p className="text-xs text-muted-foreground mt-4">JPG, PNG up to 10MB each (max 10 photos)</p>
                   </div>
+
+                  {/* Image previews */}
+                  {images.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-2">
+                      {images.map((img) => (
+                        <div key={img.id} className="relative group rounded-lg overflow-hidden border border-border aspect-square bg-muted">
+                          <img
+                            src={img.previewUrl}
+                            alt={img.name}
+                            className="w-full h-full object-cover"
+                          />
+                          {img.uploading && (
+                            <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-1">
+                              <Loader2 className="h-6 w-6 text-white animate-spin" />
+                              <span className="text-white text-xs font-medium">Uploading…</span>
+                            </div>
+                          )}
+                          {img.error && (
+                            <div className="absolute inset-0 bg-red-500/60 flex items-center justify-center p-2">
+                              <span className="text-white text-xs text-center font-medium">Upload failed</span>
+                            </div>
+                          )}
+                          {!img.uploading && !img.error && (
+                            <div className="absolute top-1 left-1">
+                              <span className="bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">✓</span>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removeImage(img.id)}
+                            className="absolute top-1 right-1 h-6 w-6 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {images.length > 0 && (
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+                      <ImageIcon className="h-4 w-4" />
+                      {images.filter((i) => !i.uploading && !i.error).length} of {images.length} photo{images.length !== 1 ? "s" : ""} uploaded
+                      {images.some((i) => i.uploading) && <span className="text-blue-500"> • uploading…</span>}
+                    </p>
+                  )}
 
                   <FormField
                     control={form.control}

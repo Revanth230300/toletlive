@@ -94,7 +94,7 @@ router.post("/properties", async (req, res) => {
       furnishing: data.furnishing,
       contactName: data.contactName,
       contactPhone: data.contactPhone,
-      images: [],
+      images: data.images ?? [],
       verified: false,
       pricePerSqft: data.price / data.area,
     }).returning();

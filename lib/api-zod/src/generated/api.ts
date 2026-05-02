@@ -85,6 +85,7 @@ export const CreatePropertyBody = zod.object({
   furnishing: zod.string().optional(),
   contactName: zod.string(),
   contactPhone: zod.string(),
+  images: zod.array(zod.string()).optional(),
 });
 
 /**
@@ -183,6 +184,25 @@ export const ListFeaturedDevelopersResponseItem = zod.object({
 export const ListFeaturedDevelopersResponse = zod.array(
   ListFeaturedDevelopersResponseItem,
 );
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string(),
+  size: zod.number(),
+  contentType: zod.string(),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+  metadata: zod.object({
+    name: zod.string(),
+    size: zod.number(),
+    contentType: zod.string(),
+  }),
+});
 
 /**
  * @summary Get price trend data by city
