@@ -190,6 +190,61 @@ export const DeletePropertyResponse = zod.object({
 });
 
 /**
+ * @summary Update a property listing (owner only)
+ */
+export const UpdatePropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePropertyBody = zod.object({
+  title: zod.string().optional(),
+  description: zod.string().optional(),
+  price: zod.number().optional(),
+  bhk: zod.string().optional(),
+  area: zod.number().optional(),
+  city: zod.string().optional(),
+  locality: zod.string().optional(),
+  address: zod.string().optional(),
+  propertyType: zod.string().optional(),
+  amenities: zod.array(zod.string()).optional(),
+  forRent: zod.boolean().optional(),
+  furnishing: zod.string().optional(),
+  contactName: zod.string().optional(),
+  contactPhone: zod.string().optional(),
+  images: zod.array(zod.string()).optional(),
+});
+
+export const UpdatePropertyResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  pricePerSqft: zod.number().optional(),
+  bhk: zod.string(),
+  area: zod.number(),
+  city: zod.string(),
+  locality: zod.string(),
+  address: zod.string().optional(),
+  propertyType: zod.string(),
+  images: zod.array(zod.string()),
+  amenities: zod.array(zod.string()),
+  verified: zod.boolean(),
+  forRent: zod.boolean(),
+  furnishing: zod.string().optional(),
+  floor: zod.number().optional(),
+  totalFloors: zod.number().optional(),
+  facing: zod.string().optional(),
+  postedAt: zod.string(),
+  contactName: zod.string().optional(),
+  contactPhone: zod.string().optional(),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
+  postedBy: zod.string().optional(),
+  viewCount: zod.number(),
+  active: zod.boolean(),
+});
+
+/**
  * @summary Submit a buyer enquiry for a property
  */
 export const CreateEnquiryParams = zod.object({

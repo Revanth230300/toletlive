@@ -48,6 +48,24 @@ export interface Enquiry {
   createdAt: string;
 }
 
+export interface UpdatePropertyBody {
+  title?: string;
+  description?: string;
+  price?: number;
+  bhk?: string;
+  area?: number;
+  city?: string;
+  locality?: string;
+  address?: string;
+  propertyType?: string;
+  amenities?: string[];
+  forRent?: boolean;
+  furnishing?: string;
+  contactName?: string;
+  contactPhone?: string;
+  images?: string[];
+}
+
 export interface CreateEnquiryBody {
   name: string;
   phone: string;

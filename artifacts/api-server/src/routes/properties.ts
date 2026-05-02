@@ -115,6 +115,41 @@ router.delete("/properties/:id", async (req, res) => {
   }
 });
 
+router.patch("/properties/:id/edit", async (req, res) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id" });
+
+    const [existing] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, id));
+    if (!existing) return res.status(404).json({ error: "Not found" });
+    if (existing.postedBy !== userId) return res.status(403).json({ error: "Forbidden" });
+
+    const body = req.body as Record<string, unknown>;
+    const allowed = ["title","description","price","bhk","area","city","locality","address",
+      "propertyType","amenities","forRent","furnishing","contactName","contactPhone","images","pricePerSqft"];
+    const updates: Record<string, unknown> = {};
+    for (const key of allowed) {
+      if (key in body && body[key] !== undefined) updates[key] = body[key];
+    }
+    if (typeof updates.price === "number" && typeof updates.area === "number") {
+      updates.pricePerSqft = updates.price / updates.area;
+    }
+
+    const [updated] = await db
+      .update(propertiesTable)
+      .set(updates as any)
+      .where(eq(propertiesTable.id, id))
+      .returning();
+    return res.json(updated);
+  } catch (err) {
+    req.log.error({ err }, "Failed to update property");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.patch("/properties/:id/status", async (req, res) => {
   try {
     const { userId } = getAuth(req);

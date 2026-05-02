@@ -11,7 +11,7 @@ import {
 import {
   Building2, Plus, Eye, MapPin, IndianRupee, Calendar,
   Home, CheckCircle2, Clock, ImageIcon, ArrowRight,
-  LayoutDashboard, Trash2, EyeOff, MoreVertical,
+  LayoutDashboard, Trash2, EyeOff, MoreVertical, Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -302,6 +302,12 @@ export default function MyListings() {
                                 <Link href={`/properties/${property.id}`} className="cursor-pointer">
                                   <ArrowRight className="mr-2 h-4 w-4" />
                                   View listing
+                                </Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem asChild>
+                                <Link href={`/edit-listing/${property.id}`} className="cursor-pointer">
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Edit listing
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
