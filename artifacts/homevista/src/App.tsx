@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { ClerkProvider, SignIn, SignUp, ClerkLoading, ClerkLoaded, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, ClerkLoading, ClerkLoaded, Show, useClerk, useAuth } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -112,6 +112,7 @@ function AuthCardSkeleton() {
 }
 
 function SignInPage() {
+  const redirectUrl = new URLSearchParams(window.location.search).get("redirect_url") ?? undefined;
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-4">
       <ClerkLoading>
@@ -122,6 +123,7 @@ function SignInPage() {
           routing="path"
           path={`${basePath}/sign-in`}
           signUpUrl={`${basePath}/sign-up`}
+          forceRedirectUrl={redirectUrl}
         />
       </ClerkLoaded>
     </div>
@@ -143,6 +145,26 @@ function SignUpPage() {
       </ClerkLoaded>
     </div>
   );
+}
+
+function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [location] = useLocation();
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isSignedIn) {
+    const returnUrl = encodeURIComponent(location);
+    return <Redirect to={`${basePath}/sign-in?redirect_url=${returnUrl}`} />;
+  }
+
+  return <Component />;
 }
 
 function ClerkQueryClientCacheInvalidator() {
@@ -173,7 +195,9 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/properties" component={Properties} />
           <Route path="/properties/:id" component={PropertyDetail} />
-          <Route path="/post-property" component={PostProperty} />
+          <Route path="/post-property">
+            {() => <ProtectedRoute component={PostProperty} />}
+          </Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />
