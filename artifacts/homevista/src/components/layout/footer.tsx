@@ -4,7 +4,7 @@ import { Building2, Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin 
 export function Footer() {
   return (
     <footer style={{ backgroundColor: "#1E3932" }} className="text-white">
-      <div className="container py-12 md:py-16">
+      <div className="container pt-12 md:pt-16 pb-28 md:pb-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2">

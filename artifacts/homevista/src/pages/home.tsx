@@ -63,7 +63,7 @@ export default function Home() {
     <div className="flex flex-col min-h-[calc(100vh-4rem)]">
 
       {/* ── Full-bleed hero ── */}
-      <section className="relative min-h-[88vh] flex flex-col items-center justify-center overflow-hidden">
+      <section className="relative min-h-[80vh] md:min-h-[88vh] flex flex-col items-center justify-center overflow-hidden">
 
         {/* Background photo */}
         <div className="absolute inset-0">
@@ -82,7 +82,7 @@ export default function Home() {
         </div>
 
         {/* Hero content */}
-        <div className="relative z-10 w-full max-w-2xl mx-auto px-4 flex flex-col items-center gap-6">
+        <div className="relative z-10 w-full max-w-2xl mx-auto px-4 flex flex-col items-center gap-4 md:gap-6">
 
           {/* Headline */}
           <div className="text-center">
@@ -187,7 +187,7 @@ export default function Home() {
         <div className="absolute top-4 left-4 right-4 flex items-center justify-between md:hidden z-20">
           <button className="flex items-center gap-1 text-white font-semibold text-sm bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full">
             <MapPin className="h-3.5 w-3.5" />
-            Bangalore
+            Bengaluru
             <svg className="h-3 w-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M6 9l6 6 6-6" />
             </svg>
@@ -240,7 +240,7 @@ export default function Home() {
           {isLoadingProperties ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="space-y-3">
+                <div key={i} className={`space-y-3 ${i >= 4 ? "hidden md:block" : ""}`}>
                   <Skeleton className="h-52 w-full rounded-2xl" />
                   <Skeleton className="h-5 w-3/4" />
                   <Skeleton className="h-4 w-1/2" />
@@ -249,8 +249,10 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {propertiesList?.properties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+              {propertiesList?.properties.map((property, i) => (
+                <div key={property.id} className={i >= 4 ? "hidden md:block" : ""}>
+                  <PropertyCard property={property} />
+                </div>
               ))}
             </div>
           )}

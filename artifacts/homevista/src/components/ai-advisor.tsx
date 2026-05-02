@@ -138,7 +138,8 @@ export function AiAdvisor() {
   const pillBase: React.CSSProperties = {
     border: "1px solid rgba(0,0,0,0.18)",
     borderRadius: "50px",
-    padding: "6px 14px",
+    padding: "8px 14px",
+    minHeight: "38px",
     fontSize: "13px",
     fontWeight: 600,
     cursor: "pointer",
@@ -269,11 +270,11 @@ export function AiAdvisor() {
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex flex-col sm:flex-row sm:justify-end gap-3">
             <Button
               onClick={handleFind}
               disabled={isPending}
-              className="h-12 px-8 font-semibold text-sm flex items-center gap-2"
+              className="w-full sm:w-auto h-12 px-8 font-semibold text-sm flex items-center justify-center gap-2"
               style={{
                 backgroundColor: "#00754A",
                 color: "#fff",
