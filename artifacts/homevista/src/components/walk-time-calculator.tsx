@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import {
   FootprintsIcon, ChevronDown, AlertTriangle, CheckCircle2, XCircle,
-  Info, Users, Send, ChevronUp, Loader2, Clock,
+  Info, Users, Send, ChevronUp, Loader2, Clock, CloudRain, Thermometer, Wind,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
@@ -13,6 +13,8 @@ import {
   useGetWalkReports,
   useCreateWalkReport,
   getGetWalkReportsQueryKey,
+  useGetPropertyWeather,
+  getGetPropertyWeatherQueryKey,
   type WalkReportSummary,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -67,6 +69,38 @@ function calculate(distanceKm: number, city: string, signals: number, crowd: Cro
   else if (ratio < 2.1) { badge = "orange"; badgeLabel = "Somewhat misleading"; badgeDesc = "Straight-line understates the real walk significantly."; }
   else { badge = "red"; badgeLabel = "Highly inaccurate"; badgeDesc = "\"X min walk\" claims on this listing are likely far off."; }
   return { straightLineMin: Math.round(straight), peakMin: peak, rangeMin: range, ratio, badge, badgeLabel, badgeDesc };
+}
+
+/* ── Weather penalty ── */
+interface WeatherAdj {
+  penalty: number;       // fractional multiplier to add to time, e.g. 0.25 = +25%
+  icon: React.ReactNode;
+  label: string;
+  color: "blue" | "orange" | "red";
+}
+
+function deriveWeatherAdj(weather: {
+  rainIntensity?: number | null;
+  temperature?: number | null;
+  humidity?: number | null;
+  walkComfortScore?: string;
+} | null | undefined): WeatherAdj | null {
+  if (!weather) return null;
+  const rain = weather.rainIntensity ?? 0;
+  const temp = weather.temperature ?? null;
+  const hum = weather.humidity ?? null;
+
+  if (rain > 5)
+    return { penalty: 0.35, icon: <CloudRain className="h-3.5 w-3.5 shrink-0" />, label: `Heavy rain (${rain} mm/h) — +35% time`, color: "blue" };
+  if (rain > 1)
+    return { penalty: 0.20, icon: <CloudRain className="h-3.5 w-3.5 shrink-0" />, label: `Raining (${rain} mm/h) — +20% time`, color: "blue" };
+  if (rain > 0)
+    return { penalty: 0.10, icon: <CloudRain className="h-3.5 w-3.5 shrink-0" />, label: `Drizzle — +10% time`, color: "blue" };
+  if (temp !== null && temp >= 38)
+    return { penalty: 0.15, icon: <Thermometer className="h-3.5 w-3.5 shrink-0" />, label: `Extreme heat (${temp}°C) — +15% time`, color: "red" };
+  if (temp !== null && temp >= 32 && hum !== null && hum > 70)
+    return { penalty: 0.10, icon: <Wind className="h-3.5 w-3.5 shrink-0" />, label: `Hot & humid (${temp}°C, ${hum}%) — +10% time`, color: "orange" };
+  return null;
 }
 
 /* ── Crowd accuracy badge from real reports ── */
@@ -284,6 +318,16 @@ export function WalkTimeCalculator({ propertyId, city, places }: WalkTimeCalcula
     query: { queryKey: getGetWalkReportsQueryKey(propertyId) },
   });
 
+  /* Weather — reads from shared cache populated by PropertyWeatherWidget; no extra fetch */
+  const { data: weather } = useGetPropertyWeather(propertyId, {
+    query: {
+      queryKey: getGetPropertyWeatherQueryKey(propertyId),
+      staleTime: 3 * 60 * 1000,
+      retry: false,
+    },
+  });
+  const weatherAdj = useMemo(() => deriveWeatherAdj(weather), [weather]);
+
   const distanceKm = useMemo(() => {
     if (selectedIdx !== null && places[selectedIdx]) return parseDistanceKm(places[selectedIdx].distance);
     const v = parseFloat(customKm);
@@ -408,53 +452,84 @@ export function WalkTimeCalculator({ propertyId, city, places }: WalkTimeCalcula
         </div>
 
         {/* ── Estimate result ── */}
-        {result && (
-          <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden">
-            <div className="bg-card px-4 py-3.5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground font-medium">
-                  {selectedPlace ? `${selectedPlace.icon} ${selectedPlace.name}` : `Custom (${distanceKm.toFixed(1)} km)`}
-                </p>
-                <BadgeChip badge={result.badge} label={result.badgeLabel} />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="h-2 w-2 rounded-full bg-sky-400 shrink-0" />
-                  Straight-line: <span className="font-bold text-foreground ml-1">{result.straightLineMin < 1 ? "<1" : result.straightLineMin} min</span>
+        {result && (() => {
+          const p = weatherAdj?.penalty ?? 0;
+          const adjLo = Math.round(result.rangeMin[0] * (1 + p));
+          const adjHi = Math.round(result.rangeMin[1] * (1 + p));
+          const adjusted = p > 0;
+          return (
+            <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden">
+              <div className="bg-card px-4 py-3.5 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground font-medium">
+                    {selectedPlace ? `${selectedPlace.icon} ${selectedPlace.name}` : `Custom (${distanceKm.toFixed(1)} km)`}
+                  </p>
+                  <BadgeChip badge={result.badge} label={result.badgeLabel} />
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={cn("h-2 w-2 rounded-full shrink-0",
-                    result.badge === "green" && "bg-emerald-500",
-                    result.badge === "orange" && "bg-amber-500",
-                    result.badge === "red" && "bg-red-500")} />
-                  <span className="font-bold text-foreground text-base">
-                    Real peak-hour walk: {result.rangeMin[0]}–{result.rangeMin[1]} min
-                  </span>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span className="h-2 w-2 rounded-full bg-sky-400 shrink-0" />
+                    Straight-line: <span className="font-bold text-foreground ml-1">{result.straightLineMin < 1 ? "<1" : result.straightLineMin} min</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className={cn("h-2 w-2 rounded-full shrink-0",
+                      result.badge === "green" && "bg-emerald-500",
+                      result.badge === "orange" && "bg-amber-500",
+                      result.badge === "red" && "bg-red-500")} />
+                    <span className="font-bold text-foreground text-base">
+                      Real peak-hour walk:{" "}
+                      {adjusted ? (
+                        <>
+                          <span className="line-through text-muted-foreground font-normal text-sm mr-1">
+                            {result.rangeMin[0]}–{result.rangeMin[1]}
+                          </span>
+                          {adjLo}–{adjHi} min
+                        </>
+                      ) : (
+                        <>{result.rangeMin[0]}–{result.rangeMin[1]} min</>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Weather adjustment banner */}
+                {weatherAdj && (
+                  <div className={cn(
+                    "flex items-center gap-2 text-[11px] font-semibold px-3 py-2 rounded-xl",
+                    weatherAdj.color === "blue" && "bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
+                    weatherAdj.color === "orange" && "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
+                    weatherAdj.color === "red" && "bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300",
+                  )}>
+                    {weatherAdj.icon}
+                    {weatherAdj.label}
+                  </div>
+                )}
+
+                <div className={cn("text-[11px] font-medium px-3 py-2 rounded-xl",
+                  result.badge === "green" && "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300",
+                  result.badge === "orange" && "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300",
+                  result.badge === "red" && "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300")}>
+                  {result.badgeDesc}
                 </div>
               </div>
-              <div className={cn("text-[11px] font-medium px-3 py-2 rounded-xl",
-                result.badge === "green" && "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300",
-                result.badge === "orange" && "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300",
-                result.badge === "red" && "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300")}>
-                {result.badgeDesc}
+              <div className="px-4 py-3 border-t border-border/40 space-y-1">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Breakdown</p>
+                {[
+                  { label: `Road-network factor (${city})`, value: `×${cityMult.toFixed(2)}` },
+                  { label: `Signals (${signals} × ~45 s)`, value: `+${Math.round(signals * 0.75)} min` },
+                  { label: `Crowd (${crowd})`, value: `+${Math.round(CROWD_MULTIPLIERS[crowd] * 100)}%` },
+                  { label: `Obstacles (${obstacles})`, value: `+${Math.round(OBSTACLE_MULTIPLIERS[obstacles] * 100)}%` },
+                  ...(weatherAdj ? [{ label: `Weather (${weatherAdj.label.split("—")[0].trim()})`, value: `+${Math.round(weatherAdj.penalty * 100)}%` }] : []),
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="font-semibold">{value}</span>
+                  </div>
+                ))}
               </div>
             </div>
-            <div className="px-4 py-3 border-t border-border/40 space-y-1">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Breakdown</p>
-              {[
-                { label: `Road-network factor (${city})`, value: `×${cityMult.toFixed(2)}` },
-                { label: `Signals (${signals} × ~45 s)`, value: `+${Math.round(signals * 0.75)} min` },
-                { label: `Crowd (${crowd})`, value: `+${Math.round(CROWD_MULTIPLIERS[crowd] * 100)}%` },
-                { label: `Obstacles (${obstacles})`, value: `+${Math.round(OBSTACLE_MULTIPLIERS[obstacles] * 100)}%` },
-              ].map(({ label, value }) => (
-                <div key={label} className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="font-semibold">{value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {!result && (
           <div className="rounded-2xl border border-dashed border-border/60 bg-muted/10 px-4 py-5 text-center text-sm text-muted-foreground">
