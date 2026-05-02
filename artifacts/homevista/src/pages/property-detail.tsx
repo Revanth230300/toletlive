@@ -47,8 +47,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { PropertyMap, NearbyPlaces } from "@/components/property-map";
+import { PropertyMap, NearbyPlaces, useNearbyPlaces } from "@/components/property-map";
 import { InstaVerify } from "@/components/insta-verify";
+import { WalkTimeCalculator } from "@/components/walk-time-calculator";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -153,6 +154,10 @@ export default function PropertyDetail() {
   const [enquiryState, setEnquiryState] = useState<EnquiryFormState>("idle");
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const { places: nearbyPlaces, loading: nearbyLoading } = useNearbyPlaces(
+    mapCoords?.lat ?? null,
+    mapCoords?.lng ?? null,
+  );
 
   const calculateEMI = () => {
     const principal = property?.price ? property.price * 0.8 : 5000000;
@@ -393,7 +398,15 @@ export default function PropertyDetail() {
             {mapCoords && (
               <div>
                 <h2 className="text-xl font-bold mb-4">Nearby Places</h2>
-                <NearbyPlaces lat={mapCoords.lat} lng={mapCoords.lng} />
+                <NearbyPlaces places={nearbyPlaces} loading={nearbyLoading} />
+              </div>
+            )}
+
+            {/* ── Peak-Hour Walk Estimator ── */}
+            {mapCoords && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Peak-Hour Walk Estimator</h2>
+                <WalkTimeCalculator city={property.city} places={nearbyPlaces} />
               </div>
             )}
 

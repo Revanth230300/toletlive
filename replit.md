@@ -45,6 +45,34 @@ tolet.live is a full-stack Indian real estate portal. Built as a pnpm monorepo w
 - `GET /api/price-trends` — Price trend data (filterable by city)
 - `POST /api/ai/recommend` — AI-powered property recommendations (OpenAI gpt-5.4); accepts city, forRent, budget, bhk, lifestyle[] and returns top-5 ranked properties with match scores and personalised explanations
 
+## Peak-Hour Walk Estimator
+
+Interactive walk-time calculator on every property detail page, placed after "Nearby Places".
+
+**Component**: `artifacts/homevista/src/components/walk-time-calculator.tsx`
+
+**How it works (entirely client-side, no API needed):**
+- User picks a destination from the nearby-places dropdown (pre-populated from Overpass API) or enters a custom straight-line distance in km
+- Logs walk conditions: number of signals/crossings (slider 0–15), crowd level (Low/Medium/Peak), obstacles (None/Some/Many)
+- All calculations happen live in the browser
+
+**Calculation formula:**
+1. `straightLineMin = (distanceKm / 5) × 60` (at 5 km/h walking speed)
+2. `basePeakTime = straightLineMin × cityMultiplier` (road-network detour factor)
+3. `+= signals × 0.75 min` (avg ~45 s signal wait)
+4. `+= basePeakTime × (crowdSurcharge + obstacleSurcharge)`
+5. Output range: ×0.87–×1.14 of final time
+
+**City road-network multipliers:**
+Bengaluru 1.72 · Delhi NCR 1.78 · Mumbai 1.68 · Hyderabad 1.62 · Chennai 1.60 · Pune 1.58
+
+**Accuracy badge (ratio = peakTime / straightLineMin):**
+- 🟢 Green "Realistic" — ratio < 1.4
+- 🟠 Orange "Somewhat misleading" — ratio 1.4–2.1
+- 🔴 Red "Highly inaccurate" — ratio > 2.1
+
+**NearbyPlaces refactor:** `useNearbyPlaces` is now called once in `PropertyDetail` and the result passed as props to both `<NearbyPlaces>` and `<WalkTimeCalculator>` — eliminates duplicate Overpass API calls.
+
 ## InstaVerify Feature
 
 On-site GPS photo verification flow on each property detail page.

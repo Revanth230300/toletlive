@@ -262,9 +262,7 @@ export function useNearbyPlaces(lat: number | null, lng: number | null) {
   return { places, loading };
 }
 
-export function NearbyPlaces({ lat, lng }: { lat: number | null; lng: number | null }) {
-  const { places, loading } = useNearbyPlaces(lat, lng);
-
+export function NearbyPlaces({ places, loading }: { places: NearbyPlace[]; loading: boolean }) {
   if (loading) {
     return (
       <div className="space-y-2">
