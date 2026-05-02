@@ -330,7 +330,7 @@ export default function Home() {
                 Sell or rent your property faster than ever
               </h2>
               <p className="text-base mb-7" style={{ color: "rgba(255,255,255,0.70)", lineHeight: 1.6 }}>
-                Post your property on HomeVista for free and reach lakhs of genuine buyers and tenants across India.
+                Post your property on tolet.live for free and reach lakhs of genuine buyers and tenants across India.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button

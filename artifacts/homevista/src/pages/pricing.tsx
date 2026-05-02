@@ -279,7 +279,7 @@ export default function Pricing() {
           </p>
           <p className="mt-1">
             Prices are in Indian Rupees and include GST. Need a custom plan?{" "}
-            <a href="mailto:support@homevista.in" className="text-primary hover:underline font-medium">
+            <a href="mailto:support@tolet.live" className="text-primary hover:underline font-medium">
               Contact us
             </a>
             .

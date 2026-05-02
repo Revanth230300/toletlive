@@ -12,7 +12,7 @@ export function Footer() {
                 <Building2 className="h-5 w-5 text-white" />
               </div>
               <span className="font-bold text-xl tracking-tight text-white">
-                HomeVista
+                tolet.live
               </span>
             </Link>
             <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.70)" }}>
@@ -54,7 +54,7 @@ export function Footer() {
             <ul className="flex flex-col gap-4 text-sm" style={{ color: "rgba(255,255,255,0.70)" }}>
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 shrink-0 mt-0.5" style={{ color: "#cba258" }} />
-                <span>Level 4, HomeVista Tower, Outer Ring Road, Bengaluru, Karnataka 560103</span>
+                <span>Level 4, tolet.live Tower, Outer Ring Road, Bengaluru, Karnataka 560103</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-5 w-5 shrink-0" style={{ color: "#cba258" }} />
@@ -62,7 +62,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-5 w-5 shrink-0" style={{ color: "#cba258" }} />
-                <span>support@homevista.com</span>
+                <span>support@tolet.live</span>
               </li>
             </ul>
           </div>
@@ -70,7 +70,7 @@ export function Footer() {
 
         <div className="mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: "1px solid rgba(255,255,255,0.15)" }}>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.50)" }}>
-            © {new Date().getFullYear()} HomeVista Real Estate. All rights reserved.
+            © {new Date().getFullYear()} tolet.live Real Estate. All rights reserved.
           </p>
           <div className="flex gap-4 text-sm" style={{ color: "rgba(255,255,255,0.50)" }}>
             <span>Made with precision in India</span>

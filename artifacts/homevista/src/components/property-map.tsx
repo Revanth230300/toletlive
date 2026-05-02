@@ -100,7 +100,7 @@ export function PropertyMap({ locality, city, address, onCoordsReady }: Property
       `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&countrycodes=in`,
       {
         signal: controller.signal,
-        headers: { "User-Agent": "HomeVista/1.0" },
+        headers: { "User-Agent": "tolet.live/1.0" },
       }
     )
       .then((r) => r.json())

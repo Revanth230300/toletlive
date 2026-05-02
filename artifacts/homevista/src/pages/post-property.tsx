@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
-const DRAFT_KEY = "homevista-post-property-draft";
+const DRAFT_KEY = "tolet-live-post-property-draft";
 
 interface DraftData {
   step: number;

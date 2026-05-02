@@ -36,7 +36,7 @@ export function Navbar() {
               <Building2 className="h-5 w-5 text-white" />
             </div>
             <span className="hidden font-bold sm:inline-block text-xl" style={{ color: "#006241", letterSpacing: "-0.02em" }}>
-              HomeVista
+              tolet.live
             </span>
           </Link>
 
@@ -189,7 +189,7 @@ export function Navbar() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: "#006241" }}>
                     <Building2 className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-bold text-xl" style={{ color: "#006241" }}>HomeVista</span>
+                  <span className="font-bold text-xl" style={{ color: "#006241" }}>tolet.live</span>
                 </Link>
 
                 <Show when="signed-in">

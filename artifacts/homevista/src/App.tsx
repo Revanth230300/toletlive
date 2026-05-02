@@ -232,13 +232,13 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: "Welcome back to HomeVista",
+            title: "Welcome back to tolet.live",
             subtitle: "Sign in to manage your listings and saved properties",
           },
         },
         signUp: {
           start: {
-            title: "Join HomeVista",
+            title: "Join tolet.live",
             subtitle: "Find and list properties across India",
           },
         },
@@ -259,7 +259,7 @@ function ClerkProviderWithRoutes() {
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="homevista-theme">
+    <ThemeProvider defaultTheme="light" storageKey="tolet-live-theme">
       <WouterRouter base={basePath}>
         <ClerkProviderWithRoutes />
       </WouterRouter>
