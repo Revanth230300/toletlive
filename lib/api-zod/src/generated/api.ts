@@ -190,6 +190,40 @@ export const DeletePropertyResponse = zod.object({
 });
 
 /**
+ * @summary Submit a buyer enquiry for a property
+ */
+export const CreateEnquiryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateEnquiryBody = zod.object({
+  name: zod.string(),
+  phone: zod.string(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Get all enquiries for a property (owner only)
+ */
+export const GetPropertyEnquiriesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyEnquiriesResponse = zod.object({
+  enquiries: zod.array(
+    zod.object({
+      id: zod.number(),
+      propertyId: zod.number(),
+      name: zod.string(),
+      phone: zod.string(),
+      message: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+});
+
+/**
  * @summary Set a property listing active or inactive (owner only)
  */
 export const UpdatePropertyStatusParams = zod.object({

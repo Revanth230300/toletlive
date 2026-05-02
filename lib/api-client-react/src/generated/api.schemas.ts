@@ -39,6 +39,21 @@ export interface Property {
   active: boolean;
 }
 
+export interface Enquiry {
+  id: number;
+  propertyId: number;
+  name: string;
+  phone: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface CreateEnquiryBody {
+  name: string;
+  phone: string;
+  message: string;
+}
+
 export interface UpdatePropertyStatusBody {
   active: boolean;
 }
@@ -157,6 +172,11 @@ export type ListPropertiesParams = {
 
 export type DeleteProperty200 = {
   success: boolean;
+};
+
+export type GetPropertyEnquiries200 = {
+  enquiries: Enquiry[];
+  total: number;
 };
 
 export type GetPriceTrendsParams = {

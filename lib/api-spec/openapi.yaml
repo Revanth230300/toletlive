@@ -181,6 +181,66 @@ paths:
         "404":
           description: Not found
 
+  /properties/{id}/enquiries:
+    post:
+      operationId: createEnquiry
+      tags: [properties]
+      summary: Submit a buyer enquiry for a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnquiryBody"
+      responses:
+        "201":
+          description: Enquiry submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enquiry"
+        "404":
+          description: Property not found
+    get:
+      operationId: getPropertyEnquiries
+      tags: [properties]
+      summary: Get all enquiries for a property (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of enquiries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enquiries:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Enquiry"
+                  total:
+                    type: integer
+                required:
+                  - enquiries
+                  - total
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Property not found
+
   /properties/{id}/status:
     patch:
       operationId: updatePropertyStatus
@@ -383,6 +443,43 @@ components:
         - postedAt
         - viewCount
         - active
+
+    Enquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - propertyId
+        - name
+        - phone
+        - message
+        - createdAt
+
+    CreateEnquiryBody:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        message:
+          type: string
+      required:
+        - name
+        - phone
+        - message
 
     UpdatePropertyStatusBody:
       type: object

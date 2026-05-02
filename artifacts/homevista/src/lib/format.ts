@@ -1,3 +1,11 @@
+const STORAGE_FALLBACK = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+
+export function getImageUrl(path: string | undefined | null, fallback = STORAGE_FALLBACK): string {
+  if (!path) return fallback;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `/api/storage${path}`;
+}
+
 export function formatIndianCurrency(value: number): string {
   if (value >= 10000000) {
     return `₹${(value / 10000000).toFixed(2).replace(/\.00$/, '')}Cr`;

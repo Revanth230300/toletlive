@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import { db } from "@workspace/db";
-import { propertiesTable } from "@workspace/db";
-import { ListPropertiesQueryParams, CreatePropertyBody, GetPropertyParams } from "@workspace/api-zod";
-import { eq, and, gte, lte, sql } from "drizzle-orm";
+import { propertiesTable, enquiriesTable } from "@workspace/db";
+import { ListPropertiesQueryParams, CreatePropertyBody, GetPropertyParams, CreateEnquiryBody } from "@workspace/api-zod";
+import { eq, and, gte, lte, sql, desc } from "drizzle-orm";
 
 const router = Router();
 
@@ -138,6 +138,50 @@ router.patch("/properties/:id/status", async (req, res) => {
     return res.json(updated);
   } catch (err) {
     req.log.error({ err }, "Failed to update property status");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/properties/:id/enquiries", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id" });
+
+    const [property] = await db.select({ id: propertiesTable.id }).from(propertiesTable).where(eq(propertiesTable.id, id));
+    if (!property) return res.status(404).json({ error: "Property not found" });
+
+    const parsed = CreateEnquiryBody.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid request body", details: parsed.error });
+
+    const [enquiry] = await db.insert(enquiriesTable).values({
+      propertyId: id,
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      message: parsed.data.message,
+    }).returning();
+    return res.status(201).json(enquiry);
+  } catch (err) {
+    req.log.error({ err }, "Failed to create enquiry");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/properties/:id/enquiries", async (req, res) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id" });
+
+    const [property] = await db.select({ id: propertiesTable.id, postedBy: propertiesTable.postedBy }).from(propertiesTable).where(eq(propertiesTable.id, id));
+    if (!property) return res.status(404).json({ error: "Property not found" });
+    if (property.postedBy !== userId) return res.status(403).json({ error: "Forbidden" });
+
+    const enquiries = await db.select().from(enquiriesTable).where(eq(enquiriesTable.propertyId, id)).orderBy(desc(enquiriesTable.createdAt));
+    return res.json({ enquiries, total: enquiries.length });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get enquiries");
     return res.status(500).json({ error: "Internal server error" });
   }
 });

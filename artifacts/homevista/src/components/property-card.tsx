@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { MapPin, Maximize, ShieldCheck } from "lucide-react";
-import { formatIndianCurrency, formatArea } from "@/lib/format";
+import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Property } from "@workspace/api-client-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
-  const imageUrl = property.images[0] || "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+  const imageUrl = getImageUrl(property.images[0]);
 
   return (
     <Card className="overflow-hidden group flex flex-col hover:shadow-lg transition-all duration-300 border-border/50 bg-card">

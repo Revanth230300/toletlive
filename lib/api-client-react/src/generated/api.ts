@@ -18,10 +18,13 @@ import type {
 
 import type {
   City,
+  CreateEnquiryBody,
   CreatePropertyBody,
   DeleteProperty200,
   Developer,
+  Enquiry,
   GetPriceTrendsParams,
+  GetPropertyEnquiries200,
   HealthStatus,
   ListPropertiesParams,
   MyListingsResponse,
@@ -619,6 +622,181 @@ export const useDeleteProperty = <
 > => {
   return useMutation(getDeletePropertyMutationOptions(options));
 };
+
+/**
+ * @summary Submit a buyer enquiry for a property
+ */
+export const getCreateEnquiryUrl = (id: number) => {
+  return `/api/properties/${id}/enquiries`;
+};
+
+export const createEnquiry = async (
+  id: number,
+  createEnquiryBody: CreateEnquiryBody,
+  options?: RequestInit,
+): Promise<Enquiry> => {
+  return customFetch<Enquiry>(getCreateEnquiryUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createEnquiryBody),
+  });
+};
+
+export const getCreateEnquiryMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createEnquiry>>,
+    TError,
+    { id: number; data: BodyType<CreateEnquiryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createEnquiry>>,
+  TError,
+  { id: number; data: BodyType<CreateEnquiryBody> },
+  TContext
+> => {
+  const mutationKey = ["createEnquiry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createEnquiry>>,
+    { id: number; data: BodyType<CreateEnquiryBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createEnquiry(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateEnquiryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createEnquiry>>
+>;
+export type CreateEnquiryMutationBody = BodyType<CreateEnquiryBody>;
+export type CreateEnquiryMutationError = ErrorType<void>;
+
+/**
+ * @summary Submit a buyer enquiry for a property
+ */
+export const useCreateEnquiry = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createEnquiry>>,
+    TError,
+    { id: number; data: BodyType<CreateEnquiryBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createEnquiry>>,
+  TError,
+  { id: number; data: BodyType<CreateEnquiryBody> },
+  TContext
+> => {
+  return useMutation(getCreateEnquiryMutationOptions(options));
+};
+
+/**
+ * @summary Get all enquiries for a property (owner only)
+ */
+export const getGetPropertyEnquiriesUrl = (id: number) => {
+  return `/api/properties/${id}/enquiries`;
+};
+
+export const getPropertyEnquiries = async (
+  id: number,
+  options?: RequestInit,
+): Promise<GetPropertyEnquiries200> => {
+  return customFetch<GetPropertyEnquiries200>(getGetPropertyEnquiriesUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPropertyEnquiriesQueryKey = (id: number) => {
+  return [`/api/properties/${id}/enquiries`] as const;
+};
+
+export const getGetPropertyEnquiriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPropertyEnquiries>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyEnquiries>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPropertyEnquiriesQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPropertyEnquiries>>
+  > = ({ signal }) => getPropertyEnquiries(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPropertyEnquiries>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyEnquiriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyEnquiries>>
+>;
+export type GetPropertyEnquiriesQueryError = ErrorType<void>;
+
+/**
+ * @summary Get all enquiries for a property (owner only)
+ */
+
+export function useGetPropertyEnquiries<
+  TData = Awaited<ReturnType<typeof getPropertyEnquiries>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyEnquiries>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyEnquiriesQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Set a property listing active or inactive (owner only)
