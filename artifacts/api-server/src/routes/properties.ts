@@ -43,7 +43,14 @@ router.get("/properties/mine", async (req, res) => {
 
 router.get("/properties", async (req, res) => {
   try {
-    const parsed = ListPropertiesQueryParams.safeParse(req.query);
+    // zod.coerce.boolean() treats the string "false" as true (Boolean("false") === true).
+    // Pre-convert string booleans to real booleans before Zod parses them.
+    const rawQuery = { ...req.query };
+    for (const field of ["forRent", "verified"] as const) {
+      if (rawQuery[field] === "true") (rawQuery as Record<string, unknown>)[field] = true;
+      else if (rawQuery[field] === "false") (rawQuery as Record<string, unknown>)[field] = false;
+    }
+    const parsed = ListPropertiesQueryParams.safeParse(rawQuery);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid query params" });
     }
