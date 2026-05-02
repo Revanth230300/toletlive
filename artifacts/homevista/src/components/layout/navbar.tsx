@@ -45,7 +45,7 @@ export function Navbar() {
             {[
               { href: "/properties?forRent=false", label: "Buy", active: location.includes("/properties") && !location.includes("forRent=true") },
               { href: "/properties?forRent=true", label: "Rent", active: location.includes("forRent=true") },
-              { href: "/projects", label: "Projects", active: location === "/projects" },
+              { href: "/projects", label: "Projects", active: location.startsWith("/projects") },
               { href: "/about", label: "About", active: location === "/about" },
             ].map(({ href, label, active }) => (
               <Link

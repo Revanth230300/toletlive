@@ -89,6 +89,22 @@ export interface PropertyList {
   totalPages: number;
 }
 
+export interface CreateProjectBody {
+  name: string;
+  developerName: string;
+  city: string;
+  locality: string;
+  priceRange: string;
+  propertyTypes: string[];
+  imageUrl?: string;
+  launchYear?: number;
+  possession: string;
+  unitsTotal?: number;
+  description?: string;
+  contactName?: string;
+  contactPhone?: string;
+}
+
 export interface CreatePropertyBody {
   title: string;
   description?: string;
@@ -439,6 +455,12 @@ export type DeleteProperty200 = {
 export type GetPropertyEnquiries200 = {
   enquiries: Enquiry[];
   total: number;
+};
+
+export type ListProjectsParams = {
+  city?: string;
+  page?: number;
+  limit?: number;
 };
 
 export type CancelSubscription200 = {

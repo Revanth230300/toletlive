@@ -21,6 +21,8 @@ import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { ShortlistProvider } from "@/context/shortlist-context";
 import ShortlistPage from "@/pages/shortlist";
 import About from "@/pages/about";
+import Projects from "@/pages/projects";
+import PostProject from "@/pages/post-project";
 
 const queryClient = new QueryClient();
 
@@ -211,6 +213,10 @@ function Router() {
           <Route path="/shortlist" component={ShortlistPage} />
           <Route path="/pricing" component={Pricing} />
           <Route path="/about" component={About} />
+          <Route path="/projects" component={Projects} />
+          <Route path="/post-project">
+            {() => <ProtectedRoute component={PostProject} />}
+          </Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />

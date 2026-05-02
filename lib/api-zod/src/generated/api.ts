@@ -610,6 +610,74 @@ export const ListCitiesResponseItem = zod.object({
 export const ListCitiesResponse = zod.array(ListCitiesResponseItem);
 
 /**
+ * @summary List all real estate projects with optional filters
+ */
+export const listProjectsQueryPageDefault = 1;
+export const listProjectsQueryLimitDefault = 12;
+
+export const ListProjectsQueryParams = zod.object({
+  city: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(listProjectsQueryPageDefault),
+  limit: zod.coerce.number().default(listProjectsQueryLimitDefault),
+});
+
+export const ListProjectsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  developerName: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  priceRange: zod.string(),
+  propertyTypes: zod.array(zod.string()),
+  imageUrl: zod.string().optional(),
+  launchYear: zod.number().optional(),
+  possession: zod.string(),
+  rating: zod.number().optional(),
+  unitsTotal: zod.number().optional(),
+  verified: zod.boolean(),
+});
+export const ListProjectsResponse = zod.array(ListProjectsResponseItem);
+
+/**
+ * @summary Post a new project listing (developer)
+ */
+export const CreateProjectBody = zod.object({
+  name: zod.string(),
+  developerName: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  priceRange: zod.string(),
+  propertyTypes: zod.array(zod.string()),
+  imageUrl: zod.string().optional(),
+  launchYear: zod.number().optional(),
+  possession: zod.string(),
+  unitsTotal: zod.number().optional(),
+  description: zod.string().optional(),
+  contactName: zod.string().optional(),
+  contactPhone: zod.string().optional(),
+});
+
+/**
+ * @summary Get all projects posted by the authenticated developer
+ */
+export const GetMyProjectsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  developerName: zod.string(),
+  city: zod.string(),
+  locality: zod.string(),
+  priceRange: zod.string(),
+  propertyTypes: zod.array(zod.string()),
+  imageUrl: zod.string().optional(),
+  launchYear: zod.number().optional(),
+  possession: zod.string(),
+  rating: zod.number().optional(),
+  unitsTotal: zod.number().optional(),
+  verified: zod.boolean(),
+});
+export const GetMyProjectsResponse = zod.array(GetMyProjectsResponseItem);
+
+/**
  * @summary List trending real estate projects
  */
 export const ListTrendingProjectsResponseItem = zod.object({

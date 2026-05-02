@@ -596,6 +596,68 @@ paths:
                 items:
                   $ref: "#/components/schemas/City"
 
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all real estate projects with optional filters
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Post a new project listing (developer)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/mine:
+    get:
+      operationId: getMyProjects
+      tags: [projects]
+      summary: Get all projects posted by the authenticated developer
+      responses:
+        "200":
+          description: My projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
   /projects/trending:
     get:
       operationId: listTrendingProjects
@@ -924,6 +986,46 @@ components:
         - page
         - limit
         - totalPages
+
+    CreateProjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        developerName:
+          type: string
+        city:
+          type: string
+        locality:
+          type: string
+        priceRange:
+          type: string
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: string
+        launchYear:
+          type: integer
+        possession:
+          type: string
+        unitsTotal:
+          type: integer
+        description:
+          type: string
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+      required:
+        - name
+        - developerName
+        - city
+        - locality
+        - priceRange
+        - propertyTypes
+        - possession
 
     CreatePropertyBody:
       type: object
