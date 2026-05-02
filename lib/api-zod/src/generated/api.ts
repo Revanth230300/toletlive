@@ -434,6 +434,47 @@ export const ToggleShortlistResponse = zod.object({
 });
 
 /**
+ * @summary Get crowd-sourced walk reports for a property
+ */
+export const GetWalkReportsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetWalkReportsResponseItem = zod.object({
+  destinationName: zod.string(),
+  destinationKm: zod.number(),
+  count: zod.number(),
+  avgMinutes: zod.number(),
+  minMinutes: zod.number(),
+  maxMinutes: zod.number(),
+  avgSignals: zod.number().optional(),
+  topCrowdLevel: zod.string().optional(),
+  topObstacles: zod.string().optional(),
+  accuracyScore: zod
+    .number()
+    .optional()
+    .describe("0-100 score comparing estimates to real walks"),
+  lastReportedAt: zod.coerce.date().optional(),
+});
+export const GetWalkReportsResponse = zod.array(GetWalkReportsResponseItem);
+
+/**
+ * @summary Submit a verified real-world walk time
+ */
+export const CreateWalkReportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateWalkReportBody = zod.object({
+  destinationName: zod.string(),
+  destinationKm: zod.number(),
+  actualMinutes: zod.number(),
+  signals: zod.number().optional(),
+  crowdLevel: zod.string().optional(),
+  obstacles: zod.string().optional(),
+});
+
+/**
  * @summary Get best verification record for a property
  */
 export const GetVerificationParams = zod.object({

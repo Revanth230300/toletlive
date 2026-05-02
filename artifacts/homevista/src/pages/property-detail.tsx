@@ -406,7 +406,7 @@ export default function PropertyDetail() {
             {mapCoords && (
               <div>
                 <h2 className="text-xl font-bold mb-4">Peak-Hour Walk Estimator</h2>
-                <WalkTimeCalculator city={property.city} places={nearbyPlaces} />
+                <WalkTimeCalculator propertyId={property.id} city={property.city} places={nearbyPlaces} />
               </div>
             )}
 

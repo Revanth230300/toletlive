@@ -276,6 +276,30 @@ export interface Verification {
   createdAt: string;
 }
 
+export interface CreateWalkReportBody {
+  destinationName: string;
+  destinationKm: number;
+  actualMinutes: number;
+  signals?: number;
+  crowdLevel?: string;
+  obstacles?: string;
+}
+
+export interface WalkReportSummary {
+  destinationName: string;
+  destinationKm: number;
+  count: number;
+  avgMinutes: number;
+  minMinutes: number;
+  maxMinutes: number;
+  avgSignals?: number;
+  topCrowdLevel?: string;
+  topObstacles?: string;
+  /** 0-100 score comparing estimates to real walks */
+  accuracyScore?: number;
+  lastReportedAt?: string;
+}
+
 export interface ShortlistIds {
   propertyIds: number[];
 }

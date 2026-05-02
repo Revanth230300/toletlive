@@ -24,6 +24,7 @@ import type {
   CreateEnquiryBody,
   CreatePropertyBody,
   CreateVerificationBody,
+  CreateWalkReportBody,
   DeleteProperty200,
   Developer,
   Enquiry,
@@ -46,6 +47,7 @@ import type {
   UpdatePropertyStatusBody,
   UpsertSubscriptionBody,
   Verification,
+  WalkReportSummary,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1389,6 +1391,180 @@ export const useToggleShortlist = <
   TContext
 > => {
   return useMutation(getToggleShortlistMutationOptions(options));
+};
+
+/**
+ * @summary Get crowd-sourced walk reports for a property
+ */
+export const getGetWalkReportsUrl = (id: number) => {
+  return `/api/properties/${id}/walk-reports`;
+};
+
+export const getWalkReports = async (
+  id: number,
+  options?: RequestInit,
+): Promise<WalkReportSummary[]> => {
+  return customFetch<WalkReportSummary[]>(getGetWalkReportsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWalkReportsQueryKey = (id: number) => {
+  return [`/api/properties/${id}/walk-reports`] as const;
+};
+
+export const getGetWalkReportsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWalkReports>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWalkReports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWalkReportsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWalkReports>>> = ({
+    signal,
+  }) => getWalkReports(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWalkReports>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWalkReportsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWalkReports>>
+>;
+export type GetWalkReportsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get crowd-sourced walk reports for a property
+ */
+
+export function useGetWalkReports<
+  TData = Awaited<ReturnType<typeof getWalkReports>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWalkReports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWalkReportsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Submit a verified real-world walk time
+ */
+export const getCreateWalkReportUrl = (id: number) => {
+  return `/api/properties/${id}/walk-reports`;
+};
+
+export const createWalkReport = async (
+  id: number,
+  createWalkReportBody: CreateWalkReportBody,
+  options?: RequestInit,
+): Promise<WalkReportSummary> => {
+  return customFetch<WalkReportSummary>(getCreateWalkReportUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createWalkReportBody),
+  });
+};
+
+export const getCreateWalkReportMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWalkReport>>,
+    TError,
+    { id: number; data: BodyType<CreateWalkReportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWalkReport>>,
+  TError,
+  { id: number; data: BodyType<CreateWalkReportBody> },
+  TContext
+> => {
+  const mutationKey = ["createWalkReport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWalkReport>>,
+    { id: number; data: BodyType<CreateWalkReportBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createWalkReport(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateWalkReportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWalkReport>>
+>;
+export type CreateWalkReportMutationBody = BodyType<CreateWalkReportBody>;
+export type CreateWalkReportMutationError = ErrorType<void>;
+
+/**
+ * @summary Submit a verified real-world walk time
+ */
+export const useCreateWalkReport = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWalkReport>>,
+    TError,
+    { id: number; data: BodyType<CreateWalkReportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createWalkReport>>,
+  TError,
+  { id: number; data: BodyType<CreateWalkReportBody> },
+  TContext
+> => {
+  return useMutation(getCreateWalkReportMutationOptions(options));
 };
 
 /**

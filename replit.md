@@ -73,6 +73,14 @@ Bengaluru 1.72 · Delhi NCR 1.78 · Mumbai 1.68 · Hyderabad 1.62 · Chennai 1.6
 
 **NearbyPlaces refactor:** `useNearbyPlaces` is now called once in `PropertyDetail` and the result passed as props to both `<NearbyPlaces>` and `<WalkTimeCalculator>` — eliminates duplicate Overpass API calls.
 
+**Crowd-sourced walk reports:**
+- `walk_reports` DB table stores each user's real walk time + conditions (signals, crowd level, obstacles, distance)
+- `GET /api/properties/:id/walk-reports` — public endpoint; returns reports grouped by destination name with aggregated stats (avg, min, max, avgSignals, topCrowdLevel, topObstacles, accuracyScore)
+- `POST /api/properties/:id/walk-reports` — requires Clerk auth; submits a new report
+- `accuracyScore` (0–100): compares algorithm estimate vs crowd average; deviation × 120 points penalty
+- Frontend shows "Crowd-Sourced Data" panel when verified reports exist for the selected destination, with a "% match" label comparing the algorithm to reality
+- Users/agents can submit their actual walk time via an expandable inline form (pre-filled with current calculator conditions); destinations with crowd data show a green "verified" chip in the dropdown
+
 ## InstaVerify Feature
 
 On-site GPS photo verification flow on each property detail page.

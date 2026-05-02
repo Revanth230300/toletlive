@@ -416,6 +416,54 @@ paths:
         "401":
           description: Unauthorized
 
+  /properties/{id}/walk-reports:
+    get:
+      operationId: getWalkReports
+      tags: [properties]
+      summary: Get crowd-sourced walk reports for a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Walk report summaries grouped by destination
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalkReportSummary"
+    post:
+      operationId: createWalkReport
+      tags: [properties]
+      summary: Submit a verified real-world walk time
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWalkReportBody"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalkReportSummary"
+        "401":
+          description: Unauthorized
+
   /properties/{id}/verification:
     get:
       operationId: getVerification
@@ -1134,6 +1182,61 @@ components:
         - score
         - status
         - createdAt
+
+    CreateWalkReportBody:
+      type: object
+      properties:
+        destinationName:
+          type: string
+        destinationKm:
+          type: number
+        actualMinutes:
+          type: integer
+        signals:
+          type: integer
+        crowdLevel:
+          type: string
+        obstacles:
+          type: string
+      required:
+        - destinationName
+        - destinationKm
+        - actualMinutes
+
+    WalkReportSummary:
+      type: object
+      properties:
+        destinationName:
+          type: string
+        destinationKm:
+          type: number
+        count:
+          type: integer
+        avgMinutes:
+          type: number
+        minMinutes:
+          type: integer
+        maxMinutes:
+          type: integer
+        avgSignals:
+          type: number
+        topCrowdLevel:
+          type: string
+        topObstacles:
+          type: string
+        accuracyScore:
+          type: number
+          description: 0-100 score comparing estimates to real walks
+        lastReportedAt:
+          type: string
+          format: date-time
+      required:
+        - destinationName
+        - destinationKm
+        - count
+        - avgMinutes
+        - minMinutes
+        - maxMinutes
 
     ShortlistIds:
       type: object
