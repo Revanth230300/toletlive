@@ -1,27 +1,41 @@
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import {
-  Building2,
   MapPin,
-  Maximize,
-  BedDouble,
-  Compass,
-  CalendarDays,
   ShieldCheck,
   Phone,
   Calculator,
   ChevronLeft,
+  ChevronRight,
   Share2,
   Heart,
   Send,
   CheckCircle2,
   MessageSquare,
   Loader2,
+  Car,
+  Zap,
+  Shield,
+  Droplet,
+  Dumbbell,
+  Building2,
+  Wifi,
+  Waves,
+  Trees,
+  Camera,
+  Maximize2,
+  BedDouble,
+  Bath,
+  Compass,
+  Layers,
+  Star,
+  ArrowUpDown,
 } from "lucide-react";
 import {
   useGetProperty,
   getGetPropertyQueryKey,
   useCreateEnquiry,
+  type Property,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,14 +48,37 @@ import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 
+/* ── amenity icon map ── */
+const AMENITY_ICONS: Record<string, React.ReactNode> = {
+  Parking: <Car className="h-5 w-5" />,
+  Lift: <ArrowUpDown className="h-5 w-5" />,
+  "Power Backup": <Zap className="h-5 w-5" />,
+  Security: <Shield className="h-5 w-5" />,
+  "24x7 Security": <Shield className="h-5 w-5" />,
+  "Water Supply": <Droplet className="h-5 w-5" />,
+  Gym: <Dumbbell className="h-5 w-5" />,
+  "Club House": <Building2 className="h-5 w-5" />,
+  WiFi: <Wifi className="h-5 w-5" />,
+  "Swimming Pool": <Waves className="h-5 w-5" />,
+  Garden: <Trees className="h-5 w-5" />,
+  CCTV: <Camera className="h-5 w-5" />,
+};
+function AmenityIcon({ name }: { name: string }) {
+  return (
+    <span className="text-primary">
+      {AMENITY_ICONS[name] ?? <Star className="h-5 w-5" />}
+    </span>
+  );
+}
+
+/* ── phone reveal ── */
 function PhoneReveal({ phone }: { phone: string }) {
   const [revealed, setRevealed] = useState(false);
   const masked = phone.slice(0, -4).replace(/\d/g, "•") + phone.slice(-4);
   return (
     <Button
       variant="outline"
-      className="w-full h-12 text-base font-semibold"
-      size="lg"
+      className="w-full h-12 text-base font-semibold rounded-xl"
       onClick={() => setRevealed(true)}
     >
       <Phone className="mr-2 h-4 w-4" />
@@ -52,6 +89,47 @@ function PhoneReveal({ phone }: { phone: string }) {
 
 type EnquiryFormState = "idle" | "submitting" | "success";
 
+/* ── image slider ── */
+function ImageSlider({ images, title }: { images: string[]; title: string }) {
+  const [idx, setIdx] = useState(0);
+  const total = images.length || 1;
+  const fallback =
+    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80";
+
+  const prev = () => setIdx((i) => (i - 1 + total) % total);
+  const next = () => setIdx((i) => (i + 1) % total);
+
+  return (
+    <div className="relative w-full aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-muted">
+      <img
+        src={getImageUrl(images[idx], fallback)}
+        alt={title}
+        className="w-full h-full object-cover"
+      />
+      {total > 1 && (
+        <>
+          <button
+            onClick={prev}
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            onClick={next}
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 text-white text-xs font-medium px-2.5 py-1 rounded-full backdrop-blur-sm">
+            <Camera className="h-3 w-3" />
+            {idx + 1}/{total}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function PropertyDetail() {
   const [, params] = useRoute("/properties/:id");
   const [, setLocation] = useLocation();
@@ -59,24 +137,19 @@ export default function PropertyDetail() {
   const propertyId = params?.id ? parseInt(params.id) : 0;
 
   const { data: property, isLoading, isError } = useGetProperty(propertyId, {
-    query: {
-      enabled: !!propertyId,
-      queryKey: getGetPropertyQueryKey(propertyId),
-    },
+    query: { enabled: !!propertyId, queryKey: getGetPropertyQueryKey(propertyId) },
   });
 
   const createEnquiry = useCreateEnquiry();
 
-  // EMI Calculator
   const [loanAmount, setLoanAmount] = useState<number>(0);
   const [interestRate, setInterestRate] = useState<number>(8.5);
   const [tenureYears, setTenureYears] = useState<number>(20);
-
-  // Enquiry form
   const [enquiryName, setEnquiryName] = useState("");
   const [enquiryPhone, setEnquiryPhone] = useState("");
   const [enquiryMessage, setEnquiryMessage] = useState("");
   const [enquiryState, setEnquiryState] = useState<EnquiryFormState>("idle");
+  const [showFullDesc, setShowFullDesc] = useState(false);
 
   const calculateEMI = () => {
     const principal = property?.price ? property.price * 0.8 : 5000000;
@@ -99,45 +172,26 @@ export default function PropertyDetail() {
     }
     setEnquiryState("submitting");
     createEnquiry.mutate(
+      { id: propertyId, data: { name: enquiryName.trim(), phone: enquiryPhone.trim(), message: enquiryMessage.trim() } },
       {
-        id: propertyId,
-        data: { name: enquiryName.trim(), phone: enquiryPhone.trim(), message: enquiryMessage.trim() },
-      },
-      {
-        onSuccess: () => {
-          setEnquiryState("success");
-          setEnquiryName("");
-          setEnquiryPhone("");
-          setEnquiryMessage("");
-        },
-        onError: () => {
-          setEnquiryState("idle");
-          toast({ variant: "destructive", title: "Failed to send enquiry", description: "Please try again." });
-        },
+        onSuccess: () => { setEnquiryState("success"); setEnquiryName(""); setEnquiryPhone(""); setEnquiryMessage(""); },
+        onError: () => { setEnquiryState("idle"); toast({ variant: "destructive", title: "Failed to send enquiry" }); },
       }
     );
   };
 
+  /* ── loading ── */
   if (isLoading) {
     return (
-      <div className="container py-8 px-4 md:px-6 animate-in fade-in duration-500">
-        <Button variant="ghost" className="mb-4" disabled>
-          <ChevronLeft className="mr-2 h-4 w-4" /> Back
-        </Button>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <Skeleton className="w-full aspect-[16/9] rounded-xl" />
-            <Skeleton className="h-10 w-3/4" />
-            <div className="flex gap-4">
-              <Skeleton className="h-8 w-24" />
-              <Skeleton className="h-8 w-24" />
-            </div>
-            <Skeleton className="h-32 w-full" />
+      <div className="pb-20 md:pb-0">
+        <Skeleton className="w-full aspect-[16/9] md:aspect-[21/9]" />
+        <div className="container py-6 px-4 md:px-6 space-y-4">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-6 w-1/2" />
+          <div className="grid grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
           </div>
-          <div className="space-y-6">
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-80 w-full rounded-xl" />
-          </div>
+          <Skeleton className="h-40 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -152,329 +206,378 @@ export default function PropertyDetail() {
     );
   }
 
+  const desc = property.description || "A beautifully designed property in a prime location. Contact the owner for more details about this wonderful home.";
+  const shortDesc = desc.slice(0, 160);
+
   return (
-    <div className="container py-8 px-4 md:px-6">
-      <Button variant="ghost" className="mb-4" onClick={() => window.history.back()}>
-        <ChevronLeft className="mr-2 h-4 w-4" /> Back to Search
-      </Button>
+    <div className="pb-24 md:pb-0">
+      {/* Back button */}
+      <div className="container px-4 md:px-6 pt-4">
+        <button
+          onClick={() => window.history.back()}
+          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2"
+        >
+          <ChevronLeft className="h-4 w-4" /> Back to Search
+        </button>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-8">
+      {/* ── Image slider ── */}
+      <ImageSlider images={property.images} title={property.title} />
 
-          {/* Header */}
-          <div>
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <Badge className="bg-primary/10 text-primary hover:bg-primary/20 font-semibold px-3 py-1">
-                {property.forRent ? "For Rent" : "For Sale"}
-              </Badge>
-              {property.verified && (
-                <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-700 font-semibold px-3 py-1 border-none flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4" />
-                  Verified
-                </Badge>
-              )}
-              <Badge variant="outline" className="px-3 py-1 text-muted-foreground">
-                Posted on {new Date(property.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-              </Badge>
-            </div>
+      {/* ── Main content ── */}
+      <div className="container px-4 md:px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4 leading-tight">
-              {property.title}
-            </h1>
+          {/* Left column */}
+          <div className="lg:col-span-2 space-y-8">
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b">
-              <div className="flex items-center text-muted-foreground gap-2">
-                <MapPin className="h-5 w-5 shrink-0 text-primary" />
-                <span className="text-base">{property.locality}, {property.city}</span>
-              </div>
-              <div className="flex gap-3">
-                <Button variant="outline" size="icon" className="rounded-full">
-                  <Share2 className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" className="rounded-full">
-                  <Heart className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Image Gallery */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-4 aspect-[16/9] md:aspect-[21/9] rounded-xl overflow-hidden group">
-              <img
-                src={getImageUrl(property.images[0], "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80")}
-                alt={property.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-            </div>
-            {property.images.length > 1 && property.images.slice(1, 4).map((img, i) => (
-              <div key={i} className="aspect-[4/3] rounded-lg overflow-hidden hidden md:block group">
-                <img src={getImageUrl(img)} alt={`${property.title} - View ${i + 2}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              </div>
-            ))}
-          </div>
-
-          {/* Key Overview */}
-          <Card className="border-border/50 shadow-sm">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border">
-                <div className="p-6 flex flex-col gap-1 items-center justify-center text-center">
-                  <BedDouble className="h-6 w-6 text-primary mb-2" />
-                  <span className="text-sm text-muted-foreground font-medium">Configuration</span>
-                  <span className="text-lg font-bold">{property.bhk}</span>
+            {/* Title + actions */}
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    {property.verified && (
+                      <span className="flex items-center gap-1 text-xs font-semibold bg-emerald-500 text-white px-2.5 py-1 rounded-full">
+                        <ShieldCheck className="h-3 w-3" /> Verified
+                      </span>
+                    )}
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                      property.forRent
+                        ? "bg-violet-50 text-violet-700 border-violet-200"
+                        : "bg-primary/10 text-primary border-primary/20"
+                    }`}>
+                      {property.forRent ? "For Rent" : "For Sale"}
+                    </span>
+                  </div>
+                  <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-foreground">
+                    {property.title}
+                  </h1>
+                  <div className="flex items-center gap-1.5 text-muted-foreground mt-2">
+                    <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="text-sm">{property.locality}, {property.city}</span>
+                  </div>
                 </div>
-                <div className="p-6 flex flex-col gap-1 items-center justify-center text-center">
-                  <Maximize className="h-6 w-6 text-primary mb-2" />
-                  <span className="text-sm text-muted-foreground font-medium">Super Area</span>
-                  <span className="text-lg font-bold">{formatArea(property.area)}</span>
-                </div>
-                <div className="p-6 flex flex-col gap-1 items-center justify-center text-center">
-                  <Building2 className="h-6 w-6 text-primary mb-2" />
-                  <span className="text-sm text-muted-foreground font-medium">Property Type</span>
-                  <span className="text-lg font-bold">{property.propertyType}</span>
-                </div>
-                <div className="p-6 flex flex-col gap-1 items-center justify-center text-center">
-                  <Compass className="h-6 w-6 text-primary mb-2" />
-                  <span className="text-sm text-muted-foreground font-medium">Furnishing</span>
-                  <span className="text-lg font-bold">{property.furnishing || "Unfurnished"}</span>
+                <div className="flex gap-2 shrink-0">
+                  <button className="h-9 w-9 rounded-full border border-border/60 flex items-center justify-center hover:bg-muted transition-colors">
+                    <Share2 className="h-4 w-4 text-muted-foreground" />
+                  </button>
+                  <button className="h-9 w-9 rounded-full border border-border/60 flex items-center justify-center hover:bg-muted transition-colors">
+                    <Heart className="h-4 w-4 text-muted-foreground" />
+                  </button>
                 </div>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Description */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Property Description</h2>
-            <div className="prose dark:prose-invert max-w-none text-muted-foreground">
-              <p className="leading-relaxed">
-                {property.description || "A beautifully designed property in a prime location. Contact the owner for more details."}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              {property.floor !== undefined && (
-                <div className="flex justify-between py-3 border-b">
-                  <span className="text-muted-foreground">Floor</span>
-                  <span className="font-medium">{property.floor} of {property.totalFloors || property.floor}</span>
-                </div>
-              )}
-              {property.facing && (
-                <div className="flex justify-between py-3 border-b">
-                  <span className="text-muted-foreground">Facing</span>
-                  <span className="font-medium">{property.facing}</span>
-                </div>
-              )}
-              {property.pricePerSqft && (
-                <div className="flex justify-between py-3 border-b">
-                  <span className="text-muted-foreground">Price per sq.ft</span>
-                  <span className="font-medium">₹{property.pricePerSqft.toLocaleString("en-IN")}</span>
-                </div>
-              )}
-              <div className="flex justify-between py-3 border-b">
-                <span className="text-muted-foreground">Address</span>
-                <span className="font-medium truncate max-w-[200px] text-right">{property.address || property.locality}</span>
+              {/* Price */}
+              <div className="mt-4 flex items-end gap-3 flex-wrap">
+                <span className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+                  {formatIndianCurrency(property.price)}
+                  {property.forRent && <span className="text-base font-normal text-muted-foreground"> /mo</span>}
+                </span>
+                {property.pricePerSqft && (
+                  <span className="text-sm text-muted-foreground mb-1">
+                    ₹{property.pricePerSqft.toLocaleString("en-IN")}/sq.ft
+                  </span>
+                )}
               </div>
             </div>
-          </div>
 
-          {/* Amenities */}
-          {property.amenities && property.amenities.length > 0 && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold">Amenities</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {property.amenities.map((amenity) => (
-                  <div key={amenity} className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:border-primary/30 transition-colors">
-                    <div className="h-2 w-2 rounded-full bg-primary shrink-0" />
-                    <span className="font-medium text-sm">{amenity}</span>
+            {/* ── Stats row ── */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { icon: <Maximize2 className="h-5 w-5" />, label: "Super Area", value: formatArea(property.area) },
+                { icon: <BedDouble className="h-5 w-5" />, label: "Configuration", value: property.bhk },
+                { icon: <Layers className="h-5 w-5" />, label: "Property Type", value: property.propertyType },
+                { icon: <Compass className="h-5 w-5" />, label: "Furnishing", value: property.furnishing || "Unfurnished" },
+              ].map(({ icon, label, value }) => (
+                <div key={label} className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-border/60 bg-card text-center">
+                  <span className="text-primary">{icon}</span>
+                  <span className="text-xs text-muted-foreground font-medium">{label}</span>
+                  <span className="text-sm font-bold">{value}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* ── Property Highlights ── */}
+            <div>
+              <h2 className="text-xl font-bold mb-4">Property Highlights</h2>
+              <div className="rounded-2xl border border-border/60 overflow-hidden">
+                {[
+                  ["Property Type", property.propertyType],
+                  property.floor != null ? ["Floor", `${property.floor}${property.totalFloors ? ` of ${property.totalFloors}` : ""}`] : null,
+                  property.furnishing ? ["Furnishing", property.furnishing] : null,
+                  property.facing ? ["Facing", property.facing] : null,
+                  ["Ownership", "Freehold"],
+                  property.pricePerSqft ? ["Price per sq.ft", `₹${property.pricePerSqft.toLocaleString("en-IN")}`] : null,
+                  property.address ? ["Address", property.address] : null,
+                ].filter(Boolean).map((row, i, arr) => (
+                  <div key={i} className={`flex justify-between items-center px-5 py-3.5 text-sm ${i !== arr.length - 1 ? "border-b border-border/50" : ""} ${i % 2 === 0 ? "bg-muted/20" : "bg-card"}`}>
+                    <span className="text-muted-foreground font-medium">{row![0]}</span>
+                    <span className="font-semibold text-foreground">{row![1]}</span>
                   </div>
                 ))}
               </div>
             </div>
-          )}
 
-          {/* EMI Calculator */}
-          {!property.forRent && (
-            <Card className="border-border/50 shadow-sm overflow-hidden">
-              <CardHeader className="bg-muted/30 border-b">
-                <CardTitle className="flex items-center gap-2">
-                  <Calculator className="h-5 w-5 text-primary" />
-                  EMI Calculator
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="md:col-span-2 space-y-6">
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <Label className="text-base font-medium">Loan Amount</Label>
-                        <span className="font-bold text-lg">{formatIndianCurrency(loanAmount || property.price * 0.8)}</span>
-                      </div>
-                      <Slider value={[loanAmount || property.price * 0.8]} max={property.price} step={100000} onValueChange={([val]) => setLoanAmount(val)} />
+            {/* ── About Property ── */}
+            <div>
+              <h2 className="text-xl font-bold mb-3">About Property</h2>
+              <p className="text-muted-foreground leading-relaxed text-sm md:text-base">
+                {showFullDesc ? desc : shortDesc}
+                {desc.length > 160 && (
+                  <>
+                    {!showFullDesc && "..."}
+                    <button
+                      onClick={() => setShowFullDesc((v) => !v)}
+                      className="ml-1 text-primary font-semibold hover:underline text-sm"
+                    >
+                      {showFullDesc ? "Show less" : "Read more"}
+                    </button>
+                  </>
+                )}
+              </p>
+            </div>
+
+            {/* ── Amenities ── */}
+            {property.amenities && property.amenities.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-bold">Amenities</h2>
+                  <span className="text-sm text-muted-foreground">{property.amenities.length} available</span>
+                </div>
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
+                  {property.amenities.map((amenity) => (
+                    <div
+                      key={amenity}
+                      className="flex flex-col items-center gap-2 p-3 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors text-center"
+                    >
+                      <AmenityIcon name={amenity} />
+                      <span className="text-xs font-medium text-foreground/80 leading-tight">{amenity}</span>
                     </div>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <Label className="text-base font-medium">Interest Rate (%)</Label>
-                        <span className="font-bold text-lg">{interestRate}%</span>
-                      </div>
-                      <Slider value={[interestRate]} max={15} step={0.1} onValueChange={([val]) => setInterestRate(val)} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ── Location ── */}
+            <div>
+              <h2 className="text-xl font-bold mb-4">Location</h2>
+              <div className="rounded-2xl overflow-hidden border border-border/60">
+                <div className="p-4 border-b border-border/50 bg-card">
+                  <p className="font-semibold text-foreground">{property.locality}, {property.city}</p>
+                  {property.address && (
+                    <p className="text-sm text-muted-foreground mt-0.5">{property.address}</p>
+                  )}
+                </div>
+                <div className="relative h-48 bg-muted">
+                  <img
+                    src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=60"
+                    alt="Map"
+                    className="w-full h-full object-cover opacity-50"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <MapPin className="h-8 w-8 text-primary drop-shadow-lg" />
+                      <Badge className="bg-white text-foreground shadow font-semibold text-xs">
+                        {property.locality}
+                      </Badge>
                     </div>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <Label className="text-base font-medium">Tenure (Years)</Label>
-                        <span className="font-bold text-lg">{tenureYears} Years</span>
-                      </div>
-                      <Slider value={[tenureYears]} max={30} step={1} onValueChange={([val]) => setTenureYears(val)} />
-                    </div>
-                  </div>
-                  <div className="bg-primary/5 rounded-xl p-6 flex flex-col items-center justify-center text-center">
-                    <span className="text-muted-foreground font-medium mb-2">Monthly EMI</span>
-                    <span className="text-4xl font-bold text-primary mb-2">{formatIndianCurrency(calculateEMI())}</span>
-                    <span className="text-sm text-muted-foreground">Principal + Interest</span>
-                    <Button className="w-full mt-6">Apply for Loan</Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Location */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Location</h2>
-            <div className="w-full h-[400px] rounded-xl overflow-hidden bg-muted relative border border-border/50">
-              <div className="absolute inset-0 opacity-40 mix-blend-luminosity bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center" />
-              <div className="absolute inset-0 flex items-center justify-center flex-col gap-2">
-                <MapPin className="h-10 w-10 text-primary drop-shadow-md" />
-                <Badge className="bg-background text-foreground hover:bg-background shadow-md text-sm font-semibold">
-                  {property.locality}, {property.city}
-                </Badge>
               </div>
             </div>
+
+            {/* ── EMI Calculator ── */}
+            {!property.forRent && (
+              <Card className="border-border/50 rounded-2xl overflow-hidden">
+                <CardHeader className="bg-muted/30 border-b py-4">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Calculator className="h-5 w-5 text-primary" />
+                    EMI Calculator
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-5">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="md:col-span-2 space-y-5">
+                      {[
+                        { label: "Loan Amount", value: formatIndianCurrency(loanAmount || property.price * 0.8), max: property.price, step: 100000, val: loanAmount || property.price * 0.8, set: setLoanAmount },
+                        { label: "Interest Rate (%)", value: `${interestRate}%`, max: 15, step: 0.1, val: interestRate, set: setInterestRate },
+                        { label: "Tenure (Years)", value: `${tenureYears} Yrs`, max: 30, step: 1, val: tenureYears, set: setTenureYears },
+                      ].map(({ label, value, max, step, val, set }) => (
+                        <div key={label} className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="font-medium text-foreground">{label}</span>
+                            <span className="font-bold text-primary">{value}</span>
+                          </div>
+                          <Slider value={[val]} max={max} step={step} onValueChange={([v]) => set(v)} />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bg-primary/5 rounded-2xl p-5 flex flex-col items-center justify-center text-center gap-1">
+                      <span className="text-xs text-muted-foreground font-medium">Monthly EMI</span>
+                      <span className="text-3xl font-bold text-primary">{formatIndianCurrency(calculateEMI())}</span>
+                      <span className="text-xs text-muted-foreground">Principal + Interest</span>
+                      <Button className="w-full mt-4 rounded-xl" size="sm">Apply for Loan</Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* ── Contact Owner (mobile – in main flow) ── */}
+            <div className="lg:hidden">
+              <ContactOwnerCard
+                property={property}
+                enquiryName={enquiryName}
+                enquiryPhone={enquiryPhone}
+                enquiryMessage={enquiryMessage}
+                enquiryState={enquiryState}
+                setEnquiryName={setEnquiryName}
+                setEnquiryPhone={setEnquiryPhone}
+                setEnquiryMessage={setEnquiryMessage}
+                setEnquiryState={setEnquiryState}
+                onSubmit={handleEnquirySubmit}
+              />
+            </div>
+          </div>
+
+          {/* ── Desktop sidebar ── */}
+          <div className="hidden lg:block space-y-5">
+            <ContactOwnerCard
+              sticky
+              property={property}
+              enquiryName={enquiryName}
+              enquiryPhone={enquiryPhone}
+              enquiryMessage={enquiryMessage}
+              enquiryState={enquiryState}
+              setEnquiryName={setEnquiryName}
+              setEnquiryPhone={setEnquiryPhone}
+              setEnquiryMessage={setEnquiryMessage}
+              setEnquiryState={setEnquiryState}
+              onSubmit={handleEnquirySubmit}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Mobile sticky bottom bar ── */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur border-t border-border/60 px-4 py-3 flex gap-3">
+        {property.contactPhone && (
+          <a
+            href={`tel:${property.contactPhone}`}
+            className="flex-1 h-11 rounded-xl border border-border/60 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-muted transition-colors"
+          >
+            <Phone className="h-4 w-4" /> Call
+          </a>
+        )}
+        <button
+          onClick={() => document.getElementById("enquiry-form-mobile")?.scrollIntoView({ behavior: "smooth" })}
+          className="flex-1 h-11 rounded-xl border border-border/60 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-muted transition-colors"
+        >
+          <MessageSquare className="h-4 w-4" /> Chat
+        </button>
+        <button
+          onClick={() => document.getElementById("enquiry-form-mobile")?.scrollIntoView({ behavior: "smooth" })}
+          className="flex-1 h-11 rounded-xl bg-primary text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-sm"
+        >
+          Visit Site
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── Reusable contact + enquiry card ── */
+interface ContactOwnerCardProps {
+  property: Property;
+  sticky?: boolean;
+  enquiryName: string;
+  enquiryPhone: string;
+  enquiryMessage: string;
+  enquiryState: EnquiryFormState;
+  setEnquiryName: (v: string) => void;
+  setEnquiryPhone: (v: string) => void;
+  setEnquiryMessage: (v: string) => void;
+  setEnquiryState: (v: EnquiryFormState) => void;
+  onSubmit: (e: React.FormEvent) => void;
+}
+
+function ContactOwnerCard({
+  property, sticky,
+  enquiryName, enquiryPhone, enquiryMessage, enquiryState,
+  setEnquiryName, setEnquiryPhone, setEnquiryMessage, setEnquiryState,
+  onSubmit,
+}: ContactOwnerCardProps) {
+  return (
+    <Card id="enquiry-form-mobile" className={`rounded-2xl border-border/50 shadow-md overflow-hidden ${sticky ? "sticky top-24" : ""}`}>
+      {/* Price header */}
+      <div className="bg-primary/5 border-b px-5 py-4">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
+          {property.forRent ? "Rent Price" : "Sale Price"}
+        </p>
+        <p className="text-2xl font-bold text-primary">
+          {formatIndianCurrency(property.price)}
+          {property.forRent && <span className="text-sm font-normal text-muted-foreground"> /mo</span>}
+        </p>
+      </div>
+
+      <CardContent className="p-5 space-y-5">
+        {/* Owner */}
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50">
+          <div className="h-11 w-11 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-lg font-bold text-primary">
+            {property.contactName ? property.contactName.charAt(0).toUpperCase() : "O"}
+          </div>
+          <div>
+            <p className="font-semibold text-sm">{property.contactName || "Owner"}</p>
+            <p className="text-xs text-muted-foreground">Property Owner</p>
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          <Card className="sticky top-24 border-primary/20 shadow-md">
-            <CardHeader className="bg-primary/5 border-b pb-4">
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                {property.forRent ? "Rent Price" : "Sale Price"}
-              </span>
-              <CardTitle className="text-3xl font-bold text-primary">
-                {formatIndianCurrency(property.price)}
-                {property.forRent && <span className="text-base font-normal text-muted-foreground"> / month</span>}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-6">
+        {/* Phone */}
+        {property.contactPhone && <PhoneReveal phone={property.contactPhone} />}
 
-                {/* Owner avatar */}
-                <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/50">
-                  <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                    <span className="text-xl font-bold text-primary">
-                      {property.contactName ? property.contactName.charAt(0).toUpperCase() : "O"}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-base">{property.contactName || "Owner"}</p>
-                    <p className="text-sm text-muted-foreground">Property Owner</p>
-                  </div>
-                </div>
+        {/* Enquiry */}
+        <div className="space-y-3 pt-1 border-t">
+          <h3 className="font-semibold text-sm flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-primary" />
+            Send Enquiry
+          </h3>
 
-                {/* Phone reveal */}
-                {property.contactPhone && (
-                  <PhoneReveal phone={property.contactPhone} />
-                )}
-
-                {/* Enquiry form */}
-                <div className="pt-2 border-t space-y-4">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-primary" />
-                    Send Enquiry
-                  </h3>
-
-                  {enquiryState === "success" ? (
-                    <div className="flex flex-col items-center gap-3 py-6 text-center">
-                      <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                        <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-                      </div>
-                      <p className="font-semibold text-base">Enquiry Sent!</p>
-                      <p className="text-sm text-muted-foreground">
-                        The owner will get in touch with you shortly.
-                      </p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="mt-1"
-                        onClick={() => setEnquiryState("idle")}
-                      >
-                        Send Another
-                      </Button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleEnquirySubmit} className="space-y-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="enquiry-name" className="text-sm">Your Name</Label>
-                        <Input
-                          id="enquiry-name"
-                          placeholder="e.g. Rahul Sharma"
-                          value={enquiryName}
-                          onChange={(e) => setEnquiryName(e.target.value)}
-                          disabled={enquiryState === "submitting"}
-                          autoComplete="name"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="enquiry-phone" className="text-sm">Mobile Number</Label>
-                        <Input
-                          id="enquiry-phone"
-                          placeholder="10-digit mobile number"
-                          type="tel"
-                          value={enquiryPhone}
-                          onChange={(e) => setEnquiryPhone(e.target.value)}
-                          disabled={enquiryState === "submitting"}
-                          autoComplete="tel"
-                          maxLength={10}
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="enquiry-message" className="text-sm">Message</Label>
-                        <Textarea
-                          id="enquiry-message"
-                          placeholder="I'm interested in this property. Please share more details..."
-                          value={enquiryMessage}
-                          onChange={(e) => setEnquiryMessage(e.target.value)}
-                          disabled={enquiryState === "submitting"}
-                          rows={3}
-                          className="resize-none"
-                        />
-                      </div>
-                      <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={enquiryState === "submitting"}
-                      >
-                        {enquiryState === "submitting" ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Sending...
-                          </>
-                        ) : (
-                          <>
-                            <Send className="mr-2 h-4 w-4" />
-                            Send Message
-                          </>
-                        )}
-                      </Button>
-                    </form>
-                  )}
-                </div>
-
+          {enquiryState === "success" ? (
+            <div className="flex flex-col items-center gap-2 py-5 text-center">
+              <div className="h-11 w-11 rounded-full bg-emerald-500/10 flex items-center justify-center">
+                <CheckCircle2 className="h-6 w-6 text-emerald-600" />
               </div>
-            </CardContent>
-          </Card>
+              <p className="font-semibold text-sm">Enquiry Sent!</p>
+              <p className="text-xs text-muted-foreground">The owner will contact you shortly.</p>
+              <Button variant="outline" size="sm" className="mt-1 rounded-xl" onClick={() => setEnquiryState("idle")}>
+                Send Another
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} className="space-y-2.5">
+              <div className="space-y-1">
+                <Label htmlFor="eq-name" className="text-xs">Your Name</Label>
+                <Input id="eq-name" placeholder="e.g. Rahul Sharma" value={enquiryName} onChange={(e) => setEnquiryName(e.target.value)} disabled={enquiryState === "submitting"} autoComplete="name" className="rounded-xl h-10" />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="eq-phone" className="text-xs">Mobile Number</Label>
+                <Input id="eq-phone" placeholder="10-digit mobile" type="tel" value={enquiryPhone} onChange={(e) => setEnquiryPhone(e.target.value)} disabled={enquiryState === "submitting"} autoComplete="tel" maxLength={10} className="rounded-xl h-10" />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="eq-msg" className="text-xs">Message</Label>
+                <Textarea id="eq-msg" placeholder="I'm interested in this property..." value={enquiryMessage} onChange={(e) => setEnquiryMessage(e.target.value)} disabled={enquiryState === "submitting"} rows={3} className="resize-none rounded-xl" />
+              </div>
+              <Button type="submit" className="w-full rounded-xl" disabled={enquiryState === "submitting"}>
+                {enquiryState === "submitting" ? (
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending...</>
+                ) : (
+                  <><Send className="mr-2 h-4 w-4" />Send Message</>
+                )}
+              </Button>
+            </form>
+          )}
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

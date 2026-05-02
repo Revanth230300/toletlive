@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import Home from "@/pages/home";
 import Properties from "@/pages/properties";
 import PropertyDetail from "@/pages/property-detail";
@@ -41,7 +42,7 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "#0066FF",
+    colorPrimary: "#00C27A",
     colorForeground: "#0f172a",
     colorMutedForeground: "#64748b",
     colorDanger: "#ef4444",
@@ -61,17 +62,17 @@ const clerkAppearance = {
     headerSubtitle: "text-slate-500",
     socialButtonsBlockButtonText: "text-slate-700 font-medium",
     formFieldLabel: "text-slate-700 font-medium",
-    footerActionLink: "text-blue-600 font-semibold hover:text-blue-700",
+    footerActionLink: "text-emerald-600 font-semibold hover:text-emerald-700",
     footerActionText: "text-slate-500",
     dividerText: "text-slate-400",
-    identityPreviewEditButton: "text-blue-600",
+    identityPreviewEditButton: "text-emerald-600",
     formFieldSuccessText: "text-green-600",
     alertText: "text-slate-700",
     logoBox: "flex justify-center py-2",
     logoImage: "h-10",
     socialButtonsBlockButton: "border border-slate-200 hover:bg-slate-50 transition-colors",
-    formButtonPrimary: "bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors",
-    formFieldInput: "border-slate-200 bg-slate-50 text-slate-900 focus:border-blue-500 focus:ring-blue-500",
+    formButtonPrimary: "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors",
+    formFieldInput: "border-slate-200 bg-slate-50 text-slate-900 focus:border-emerald-500 focus:ring-emerald-500",
     footerAction: "bg-slate-50/50",
     dividerLine: "bg-slate-200",
     alert: "border-slate-200 bg-slate-50",
@@ -200,7 +201,7 @@ function Router() {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pb-16 md:pb-0">
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/properties" component={Properties} />
@@ -220,6 +221,7 @@ function Router() {
         </Switch>
       </main>
       <Footer />
+      <BottomNav />
     </div>
   );
 }

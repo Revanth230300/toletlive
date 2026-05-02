@@ -1,80 +1,119 @@
 import { Link } from "wouter";
-import { MapPin, Maximize, ShieldCheck } from "lucide-react";
+import { MapPin, ShieldCheck, Heart, Camera, BedDouble, Maximize2 } from "lucide-react";
 import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Property } from "@workspace/api-client-react";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 interface PropertyCardProps {
   property: Property;
 }
 
+function isNewListing(postedAt: string) {
+  return (Date.now() - new Date(postedAt).getTime()) / 86400000 < 10;
+}
+
 export function PropertyCard({ property }: PropertyCardProps) {
   const imageUrl = getImageUrl(property.images[0]);
+  const imageCount = property.images.length;
+  const isNew = isNewListing(property.postedAt);
 
   return (
-    <Card className="overflow-hidden group flex flex-col hover:shadow-lg transition-all duration-300 border-border/50 bg-card">
-      <Link href={`/properties/${property.id}`} className="relative aspect-[4/3] block overflow-hidden">
-        <img 
-          src={imageUrl} 
-          alt={property.title} 
-          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-        />
-        <div className="absolute top-3 left-3 flex flex-col gap-2">
-          <Badge className="bg-primary/90 text-primary-foreground font-semibold uppercase tracking-wide px-2.5 py-1 backdrop-blur-sm">
-            {property.forRent ? "For Rent" : "For Sale"}
-          </Badge>
-        </div>
-        {property.verified && (
-          <div className="absolute top-3 right-3">
-            <Badge variant="secondary" className="bg-white/90 text-emerald-700 font-semibold px-2 py-1 shadow-sm backdrop-blur-sm border-none flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Verified
-            </Badge>
-          </div>
-        )}
-        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
-          <h3 className="text-white font-bold text-xl truncate drop-shadow-md">
-            {formatIndianCurrency(property.price)}
-          </h3>
-          <p className="text-white/90 text-sm font-medium drop-shadow-sm mt-0.5 truncate">
-            {property.bhk} • {property.propertyType}
-          </p>
-        </div>
-      </Link>
-      
-      <CardContent className="p-4 flex-1 flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-4">
-          <Link href={`/properties/${property.id}`} className="group-hover:text-primary transition-colors line-clamp-2 font-medium text-foreground leading-snug">
-            {property.title}
-          </Link>
-        </div>
-        
-        <div className="flex items-center text-muted-foreground text-sm gap-1.5 truncate">
-          <MapPin className="h-4 w-4 shrink-0" />
-          <span className="truncate">{property.locality}, {property.city}</span>
-        </div>
+    <Link href={`/properties/${property.id}`}>
+      <div className="bg-card rounded-2xl overflow-hidden border border-border/60 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer group">
+        {/* Image */}
+        <div className="relative aspect-[4/3] overflow-hidden">
+          <img
+            src={imageUrl}
+            alt={property.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
 
-        <div className="flex items-center gap-4 mt-auto pt-3 border-t">
-          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Maximize className="h-4 w-4" />
-            <span className="font-medium text-foreground">{formatArea(property.area)}</span>
-          </div>
-          {property.furnishing && (
-            <div className="text-sm font-medium text-foreground ml-auto bg-muted px-2 py-0.5 rounded-md">
-              {property.furnishing}
+          {/* Top-left badge */}
+          {property.verified ? (
+            <span className="absolute top-3 left-3 flex items-center gap-1 bg-emerald-500 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">
+              <ShieldCheck className="h-3 w-3" />
+              Verified
+            </span>
+          ) : isNew ? (
+            <span className="absolute top-3 left-3 bg-blue-500 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">
+              New
+            </span>
+          ) : null}
+
+          {/* Heart button */}
+          <button
+            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 dark:bg-zinc-900/80 flex items-center justify-center shadow hover:scale-110 transition-transform"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          >
+            <Heart className="h-4 w-4 text-muted-foreground" />
+          </button>
+
+          {/* Photo count */}
+          {imageCount > 1 && (
+            <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/60 text-white text-[11px] font-medium px-2 py-0.5 rounded-full backdrop-blur-sm">
+              <Camera className="h-3 w-3" />
+              1/{imageCount}
             </div>
           )}
         </div>
-      </CardContent>
-      
-      <CardFooter className="p-4 pt-0 gap-3">
-        <Button variant="outline" className="w-full flex-1" asChild>
-          <Link href={`/properties/${property.id}`}>Details</Link>
-        </Button>
-        <Button className="w-full flex-1">Contact</Button>
-      </CardFooter>
-    </Card>
+
+        {/* Content */}
+        <div className="p-4 space-y-2.5">
+          {/* Price row */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[22px] font-bold text-foreground leading-tight tracking-tight">
+                {formatIndianCurrency(property.price)}
+                {property.forRent && (
+                  <span className="text-sm font-normal text-muted-foreground"> /mo</span>
+                )}
+              </p>
+              <p className="text-sm font-semibold text-foreground/80 mt-0.5">
+                {property.bhk} • {property.propertyType}
+              </p>
+            </div>
+            <span
+              className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                property.forRent
+                  ? "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800"
+                  : "bg-primary/10 text-primary border-primary/20"
+              }`}
+            >
+              {property.forRent ? "Rent" : "Sale"}
+            </span>
+          </div>
+
+          {/* Location */}
+          <div className="flex items-center gap-1.5 text-muted-foreground text-sm">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="truncate">{property.locality}, {property.city}</span>
+          </div>
+
+          {/* Specs */}
+          <div className="flex items-center gap-2.5 text-sm pt-2 border-t border-border/50">
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span className="font-semibold text-foreground">{formatArea(property.area)}</span>
+            </span>
+            {property.furnishing && (
+              <>
+                <span className="text-border">•</span>
+                <span className="text-muted-foreground">{property.furnishing}</span>
+              </>
+            )}
+            {property.facing && (
+              <>
+                <span className="text-border">•</span>
+                <span className="text-muted-foreground">{property.facing}</span>
+              </>
+            )}
+          </div>
+
+          {/* Ready to move */}
+          <span className="inline-flex items-center text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
+            {property.forRent ? "Available Now" : "Ready to Move"}
+          </span>
+        </div>
+      </div>
+    </Link>
   );
 }
