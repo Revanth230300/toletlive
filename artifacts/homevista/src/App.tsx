@@ -23,6 +23,8 @@ import ShortlistPage from "@/pages/shortlist";
 import About from "@/pages/about";
 import Projects from "@/pages/projects";
 import PostProject from "@/pages/post-project";
+import Refer from "@/pages/refer";
+import { ReferBanner } from "@/components/refer-banner";
 
 const queryClient = new QueryClient();
 
@@ -196,6 +198,7 @@ function Router() {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
+      <ReferBanner />
       <main className="flex-1 pb-16 md:pb-0">
         <Switch>
           <Route path="/" component={Home} />
@@ -217,6 +220,7 @@ function Router() {
           <Route path="/post-project">
             {() => <ProtectedRoute component={PostProject} />}
           </Route>
+          <Route path="/refer" component={Refer} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />
