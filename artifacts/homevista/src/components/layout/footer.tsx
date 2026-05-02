@@ -43,7 +43,7 @@ export function Footer() {
             <h3 className="font-semibold text-base mb-4 text-white tracking-wide uppercase" style={{ letterSpacing: "0.08em", fontSize: "13px" }}>Company</h3>
             <ul className="flex flex-col gap-3 text-sm" style={{ color: "rgba(255,255,255,0.70)" }}>
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link href="/refer" className="hover:text-white transition-colors">Refer &amp; Earn ₹200</Link></li>
+              <li><Link href="/refer" className="hover:text-white transition-colors">Field Partner — Earn ₹9/upload</Link></li>
               <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Terms & Conditions</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>

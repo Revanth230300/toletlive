@@ -29,8 +29,8 @@ export function ReferBanner() {
           <Gift className="h-3.5 w-3.5 text-emerald-300" />
         </div>
         <p className="text-white text-xs md:text-sm font-medium truncate">
-          <span className="font-bold text-emerald-300">Refer &amp; Earn ₹200</span>
-          <span className="text-white/80 hidden sm:inline"> — Share tolet.live with a friend. Both of you win.</span>
+          <span className="font-bold text-emerald-300">Earn ₹9 per upload &amp; ₹9 per referral</span>
+          <span className="text-white/80 hidden sm:inline"> — Join our field partner network. No investment needed.</span>
         </p>
       </div>
 
