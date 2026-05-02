@@ -68,75 +68,90 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE */
+/* ── LIGHT MODE — Starbucks design system ── */
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
-
+  --button-outline: rgba(0, 98, 65, 0.25);   /* Starbucks-tinted outline */
+  --badge-outline: rgba(0, 98, 65, 0.10);
   --opaque-button-border-intensity: -8;
 
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
+  /* Warm cream canvas — #f2f0eb Neutral Warm */
+  --background: 40 22% 93%;
+  /* rgba(0,0,0,0.87) text — approx hsl 0 0% 13% */
+  --foreground: 0 0% 12%;
 
-  --border: 214.3 31.8% 91.4%;
+  /* Warm border — subtle, not cold blue */
+  --border: 35 12% 83%;
 
+  /* White cards lifted off the cream canvas */
   --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --card-border: 214.3 31.8% 91.4%;
+  --card-foreground: 0 0% 12%;
+  --card-border: 35 12% 88%;
 
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222.2 84% 4.9%;
-  --sidebar-border: 214.3 31.8% 91.4%;
-  --sidebar-primary: 214.7 100% 50%;
+  --sidebar-foreground: 0 0% 12%;
+  --sidebar-border: 35 12% 88%;
+  --sidebar-primary: 155 100% 23%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 210 40% 96.1%;
-  --sidebar-accent-foreground: 222.2 47.4% 11.2%;
-  --sidebar-ring: 214.7 100% 50%;
+  --sidebar-accent: 40 22% 93%;
+  --sidebar-accent-foreground: 0 0% 12%;
+  --sidebar-ring: 155 100% 23%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --popover-border: 214.3 31.8% 91.4%;
+  --popover-foreground: 0 0% 12%;
+  --popover-border: 35 12% 88%;
 
-  /* Brand Color #00C48C */
-  --primary: 161 100% 38%;
+  /* Green Accent #00754A — primary CTA */
+  --primary: 155 100% 23%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
+  /* Ceramic #edebe9 — secondary surface */
+  --secondary: 30 10% 92%;
+  --secondary-foreground: 0 0% 12%;
 
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  /* Muted — slightly warmer gray */
+  --muted: 35 12% 90%;
+  --muted-foreground: 0 0% 42%;
 
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
+  /* Green Light #d4e9e2 — accent tint */
+  --accent: 160 31% 87%;
+  --accent-foreground: 159 100% 19%;
 
-  --destructive: 0 84.2% 60.2%;
+  /* Red #c82014 — destructive */
+  --destructive: 4 82% 43%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 214.3 31.8% 91.4%;
-  --ring: 216 100% 50%;
-  --chart-1: 216 100% 50%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  --input: 35 12% 83%;
+  --ring: 155 100% 23%;
 
-  --app-font-sans: "Inter", sans-serif;
-  --app-font-serif: "Georgia", serif;
+  /* Chart palette — green-forward */
+  --chart-1: 155 100% 23%;   /* Green Accent */
+  --chart-2: 38 48% 57%;     /* Gold */
+  --chart-3: 159 100% 19%;   /* Starbucks Green */
+  --chart-4: 161 31% 17%;    /* House Green */
+  --chart-5: 160 31% 87%;    /* Green Light */
+
+  /* Inter — closest open-source stand-in for SoDoSans */
+  --app-font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --app-font-serif: "Lora", "Iowan Old Style", Georgia, serif;
   --app-font-mono: "Menlo", monospace;
-  --radius: 0.5rem;
-  
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-sm: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0), 0px 1px 2px -1px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0), 0px 1px 2px -1px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-md: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0), 0px 2px 4px -1px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-lg: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0), 0px 4px 6px -1px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-xl: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0), 0px 8px 10px -1px hsl(202.8 89.1% 53.1% / 0.0);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8 89.1% 53.1% / 0.0);
+
+  /* 12px base card radius; buttons override to 50px pill in @layer components */
+  --radius: 0.75rem;
+
+  /* Whisper-soft Starbucks card shadow */
+  --shadow-2xs: 0px 0px 0.5px 0px rgba(0,0,0,0.14), 0px 1px 1px 0px rgba(0,0,0,0.24);
+  --shadow-xs:  0px 0px 0.5px 0px rgba(0,0,0,0.14), 0px 1px 1px 0px rgba(0,0,0,0.24);
+  --shadow-sm:  0px 0px 0.5px 0px rgba(0,0,0,0.14), 0px 1px 2px 0px rgba(0,0,0,0.20);
+  --shadow:     0px 0px 1px   0px rgba(0,0,0,0.14), 0px 2px 4px 0px rgba(0,0,0,0.14);
+  --shadow-md:  0px 0px 1px   0px rgba(0,0,0,0.14), 0px 2px 6px 0px rgba(0,0,0,0.14);
+  /* Nav three-layer soft lift */
+  --shadow-lg:  0 1px 3px rgba(0,0,0,0.10), 0 2px 2px rgba(0,0,0,0.06), 0 0 2px rgba(0,0,0,0.07);
+  /* Floating button shadow */
+  --shadow-xl:  0 0 6px rgba(0,0,0,0.24), 0 8px 12px rgba(0,0,0,0.14);
+  --shadow-2xl: 0 0 6px rgba(0,0,0,0.24), 0 8px 12px rgba(0,0,0,0.14);
 
   --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
@@ -145,60 +160,63 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* ── DARK MODE — House Green palette ── */
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
-
+  --button-outline: rgba(255, 255, 255, 0.18);
+  --badge-outline: rgba(255, 255, 255, 0.08);
   --opaque-button-border-intensity: 9;
 
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
+  /* House Green #1E3932 surface */
+  --background: 161 31% 17%;
+  --foreground: 40 22% 93%;
 
-  --border: 217.2 32.6% 17.5%;
+  --border: 161 20% 28%;
 
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 217.2 32.6% 17.5%;
+  /* Slightly lighter panel surface */
+  --card: 161 28% 21%;
+  --card-foreground: 40 22% 93%;
+  --card-border: 161 20% 28%;
 
-  --sidebar: 222.2 84% 4.9%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-border: 217.2 32.6% 17.5%;
-  --sidebar-primary: 216 100% 50%;
+  --sidebar: 161 28% 21%;
+  --sidebar-foreground: 40 22% 93%;
+  --sidebar-border: 161 20% 28%;
+  --sidebar-primary: 155 100% 23%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 217.2 32.6% 17.5%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-ring: 216 100% 50%;
+  --sidebar-accent: 161 25% 24%;
+  --sidebar-accent-foreground: 40 22% 93%;
+  --sidebar-ring: 155 100% 23%;
 
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 217.2 32.6% 17.5%;
+  --popover: 161 28% 21%;
+  --popover-foreground: 40 22% 93%;
+  --popover-border: 161 20% 28%;
 
-  --primary: 216 100% 50%;
+  /* Green Accent stays as primary */
+  --primary: 155 100% 23%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 161 25% 24%;
+  --secondary-foreground: 40 22% 93%;
 
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 161 22% 24%;
+  --muted-foreground: 40 15% 65%;
 
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 161 25% 27%;
+  --accent-foreground: 40 22% 93%;
 
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 4 72% 38%;
+  --destructive-foreground: 40 22% 93%;
 
-  --input: 217.2 32.6% 17.5%;
-  --ring: 216 100% 50%;
+  --input: 161 20% 28%;
+  --ring: 155 100% 23%;
 
-  --chart-1: 216 100% 50%;
-  --chart-2: 160 60% 45%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 340 75% 55%;
+  --chart-1: 155 100% 30%;
+  --chart-2: 38 48% 57%;
+  --chart-3: 160 31% 60%;
+  --chart-4: 38 30% 70%;
+  --chart-5: 160 20% 45%;
 }
 
 @layer base {
@@ -208,6 +226,23 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    letter-spacing: -0.01em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.016em;
+  }
+}
+
+@layer components {
+  /* ── Starbucks full-pill buttons with scale-press ── */
+  button:not([data-no-pill]),
+  [role="button"]:not([data-no-pill]) {
+    border-radius: 50px !important;
+  }
+
+  button:not([data-no-pill]):active {
+    transform: scale(0.95);
   }
 }
 

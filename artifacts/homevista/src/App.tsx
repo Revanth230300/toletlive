@@ -43,41 +43,30 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "#00C27A",
-    colorForeground: "#0f172a",
-    colorMutedForeground: "#64748b",
-    colorDanger: "#ef4444",
+    colorPrimary: "#00754A",
+    colorForeground: "rgba(0,0,0,0.87)",
+    colorMutedForeground: "rgba(0,0,0,0.58)",
+    colorDanger: "#c82014",
     colorBackground: "#ffffff",
-    colorInput: "#f8fafc",
-    colorInputForeground: "#0f172a",
-    colorNeutral: "#e2e8f0",
-    fontFamily: "Inter, system-ui, sans-serif",
-    borderRadius: "0.5rem",
+    colorInput: "#f9f9f9",
+    colorInputForeground: "rgba(0,0,0,0.87)",
+    colorNeutral: "#d6dbde",
+    fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    borderRadius: "50px",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-white rounded-2xl w-[440px] max-w-full overflow-hidden shadow-xl border border-slate-100",
+    cardBox: "bg-white rounded-xl w-[440px] max-w-full overflow-hidden",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
-    headerTitle: "text-slate-900 font-bold",
-    headerSubtitle: "text-slate-500",
-    socialButtonsBlockButtonText: "text-slate-700 font-medium",
-    formFieldLabel: "text-slate-700 font-medium",
-    footerActionLink: "text-emerald-600 font-semibold hover:text-emerald-700",
-    footerActionText: "text-slate-500",
-    dividerText: "text-slate-400",
-    identityPreviewEditButton: "text-emerald-600",
-    formFieldSuccessText: "text-green-600",
-    alertText: "text-slate-700",
+    headerTitle: "font-bold",
+    socialButtonsBlockButtonText: "font-medium",
+    formFieldLabel: "font-medium",
+    footerActionLink: "font-semibold",
     logoBox: "flex justify-center py-2",
     logoImage: "h-10",
-    socialButtonsBlockButton: "border border-slate-200 hover:bg-slate-50 transition-colors",
-    formButtonPrimary: "bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors",
-    formFieldInput: "border-slate-200 bg-slate-50 text-slate-900 focus:border-emerald-500 focus:ring-emerald-500",
-    footerAction: "bg-slate-50/50",
-    dividerLine: "bg-slate-200",
-    alert: "border-slate-200 bg-slate-50",
-    otpCodeFieldInput: "border-slate-200",
+    formButtonPrimary: "font-semibold transition-all active:scale-95",
+    footerAction: "bg-stone-50/50",
     formFieldRow: "",
     main: "",
   },
@@ -119,7 +108,7 @@ function AuthCardSkeleton() {
 function SignInPage() {
   const redirectUrl = new URLSearchParams(window.location.search).get("redirect_url") ?? undefined;
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-primary/8 via-emerald-50 to-slate-100 px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4" style={{ backgroundColor: "#f2f0eb" }}>
       <ClerkLoading>
         <AuthCardSkeleton />
       </ClerkLoading>
@@ -137,7 +126,7 @@ function SignInPage() {
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-primary/8 via-emerald-50 to-slate-100 px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4" style={{ backgroundColor: "#f2f0eb" }}>
       <ClerkLoading>
         <AuthCardSkeleton />
       </ClerkLoading>
