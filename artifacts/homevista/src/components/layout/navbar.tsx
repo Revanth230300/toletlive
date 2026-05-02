@@ -46,6 +46,7 @@ export function Navbar() {
               { href: "/properties?forRent=false", label: "Buy", active: location.includes("/properties") && !location.includes("forRent=true") },
               { href: "/properties?forRent=true", label: "Rent", active: location.includes("forRent=true") },
               { href: "/projects", label: "Projects", active: location === "/projects" },
+              { href: "/about", label: "About", active: location === "/about" },
             ].map(({ href, label, active }) => (
               <Link
                 key={label}
@@ -231,6 +232,10 @@ export function Navbar() {
                   <Link href="/pricing" className="text-lg font-medium flex items-center gap-2">
                     <Sparkles className="h-4 w-4" style={{ color: "#cba258" }} />
                     Pricing & Plans
+                  </Link>
+
+                  <Link href="/about" className="text-lg font-medium">
+                    About Us
                   </Link>
 
                   <Show when="signed-in">
