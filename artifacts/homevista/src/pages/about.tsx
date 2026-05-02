@@ -99,8 +99,8 @@ const SOLUTIONS = [
 ];
 
 const TEAM = [
-  { name: "Aarav Mehta", role: "Co-Founder & CEO", city: "Bengaluru", initial: "A" },
-  { name: "Priya Nair", role: "Co-Founder & CPO", city: "Mumbai", initial: "P" },
+  { name: "Revanth Kumar Masalati", role: "Co-Founder & CEO", city: "Anantapur", initial: "R" },
+  { name: "Vijayakumar Reddy Jadapula", role: "Co-Founder & CPO", city: "Anantapur", initial: "V" },
   { name: "Rohan Iyer", role: "Head of Engineering", city: "Hyderabad", initial: "R" },
   { name: "Sneha Gupta", role: "Head of Trust & Safety", city: "Delhi NCR", initial: "S" },
   { name: "Vikram Rao", role: "Head of Growth", city: "Chennai", initial: "V" },
