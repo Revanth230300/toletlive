@@ -7,6 +7,7 @@ import developersRouter from "./developers";
 import priceTrendsRouter from "./priceTrends";
 import storageRouter from "./storage";
 import subscriptionsRouter from "./subscriptions";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(developersRouter);
 router.use(priceTrendsRouter);
 router.use(storageRouter);
 router.use(subscriptionsRouter);
+router.use(aiRouter);
 
 export default router;

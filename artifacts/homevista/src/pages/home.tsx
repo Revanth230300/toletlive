@@ -14,6 +14,7 @@ import {
   Bell,
   ArrowRight,
 } from "lucide-react";
+import { AiAdvisor } from "@/components/ai-advisor";
 import {
   useListTrendingProjects,
   useListCities,
@@ -37,7 +38,7 @@ const CATEGORIES = [
   { label: "Commercial", icon: Store,    href: "/properties" },
 ];
 
-const POPULAR_CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
+const POPULAR_CITIES = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Chennai", "Pune"];
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -263,6 +264,9 @@ export default function Home() {
           </Button>
         </div>
       </section>
+
+      {/* ── AI Property Advisor ── */}
+      <AiAdvisor />
 
       {/* ── Popular Cities ── */}
       <section className="py-12 md:py-16 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>

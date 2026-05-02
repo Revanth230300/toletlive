@@ -217,6 +217,31 @@ export interface PriceTrend {
   changePercent: number;
 }
 
+export interface AiRecommendRequest {
+  city?: string;
+  forRent?: boolean;
+  budget?: number;
+  bhk?: string;
+  /** Lifestyle preferences e.g. ['near metro', 'quiet area', 'gated community'] */
+  lifestyle?: string[];
+}
+
+export interface AiRecommendedProperty {
+  propertyId: number;
+  /** 0-100 relevance score */
+  matchScore: number;
+  /** Short one-line AI-generated match reason */
+  headline: string;
+  /** 2-3 sentence personalised explanation */
+  whyItFits: string;
+}
+
+export interface AiRecommendResponse {
+  recommendations: AiRecommendedProperty[];
+  /** Brief AI summary of the search */
+  summary: string;
+}
+
 export type ListPropertiesParams = {
   city?: string;
   type?: string;

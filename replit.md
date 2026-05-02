@@ -41,10 +41,19 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - `GET /api/projects/trending` — Trending projects
 - `GET /api/developers/featured` — Featured developers
 - `GET /api/price-trends` — Price trend data (filterable by city)
+- `POST /api/ai/recommend` — AI-powered property recommendations (OpenAI gpt-5.4); accepts city, forRent, budget, bhk, lifestyle[] and returns top-5 ranked properties with match scores and personalised explanations
+
+## AI Features
+
+- **AI Property Advisor** (`artifacts/homevista/src/components/ai-advisor.tsx`) — interactive form on the homepage; user picks city/budget/BHK/lifestyle tags, calls `POST /api/ai/recommend`, displays top-5 properties with AI match scores (0-100) and personalised "why it fits" explanations
+- Uses Replit AI Integrations (OpenAI) — no API key required, billed to credits
+- Integration libs: `lib/integrations-openai-ai-server` (server client + batch utilities), `lib/integrations-openai-ai-react` (voice hooks — not yet used)
+- Env vars auto-set: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`
+- After codegen, `lib/api-zod/src/index.ts` must export only `./generated/api` (not `./generated/api.schemas` — that file doesn't exist in this project's orval config)
 
 ## Database Tables
 
-- `properties` — 20 seeded listings across 6 Indian cities
+- `properties` — 22 seeded listings across 6 Indian cities (Bengaluru, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR)
 - `cities` — 6 top cities (Bengaluru, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR)
 - `projects` — 6 trending developer projects
 - `developers` — 6 featured developers (Sobha, DLF, Godrej, Prestige, Brigade, Lodha)

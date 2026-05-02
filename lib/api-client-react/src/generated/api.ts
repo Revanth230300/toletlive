@@ -17,6 +17,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AiRecommendRequest,
+  AiRecommendResponse,
   CancelSubscription200,
   City,
   CreateEnquiryBody,
@@ -50,6 +52,92 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary Get AI-powered property recommendations
+ */
+export const getGetAiRecommendationsUrl = () => {
+  return `/api/ai/recommend`;
+};
+
+export const getAiRecommendations = async (
+  aiRecommendRequest: AiRecommendRequest,
+  options?: RequestInit,
+): Promise<AiRecommendResponse> => {
+  return customFetch<AiRecommendResponse>(getGetAiRecommendationsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(aiRecommendRequest),
+  });
+};
+
+export const getGetAiRecommendationsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getAiRecommendations>>,
+    TError,
+    { data: BodyType<AiRecommendRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getAiRecommendations>>,
+  TError,
+  { data: BodyType<AiRecommendRequest> },
+  TContext
+> => {
+  const mutationKey = ["getAiRecommendations"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getAiRecommendations>>,
+    { data: BodyType<AiRecommendRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getAiRecommendations(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetAiRecommendationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getAiRecommendations>>
+>;
+export type GetAiRecommendationsMutationBody = BodyType<AiRecommendRequest>;
+export type GetAiRecommendationsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Get AI-powered property recommendations
+ */
+export const useGetAiRecommendations = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getAiRecommendations>>,
+    TError,
+    { data: BodyType<AiRecommendRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getAiRecommendations>>,
+  TError,
+  { data: BodyType<AiRecommendRequest> },
+  TContext
+> => {
+  return useMutation(getGetAiRecommendationsMutationOptions(options));
+};
 
 /**
  * @summary Health check

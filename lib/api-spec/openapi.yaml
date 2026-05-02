@@ -23,7 +23,28 @@ tags:
     description: File storage operations
   - name: subscriptions
     description: User subscription plans
+  - name: ai
+    description: AI-powered features
 paths:
+  /ai/recommend:
+    post:
+      operationId: getAiRecommendations
+      tags: [ai]
+      summary: Get AI-powered property recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiRecommendRequest"
+      responses:
+        "200":
+          description: AI recommendations returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiRecommendResponse"
+
   /healthz:
     get:
       operationId: healthCheck
@@ -904,3 +925,55 @@ components:
         - city
         - avgPricePerSqft
         - changePercent
+
+    AiRecommendRequest:
+      type: object
+      properties:
+        city:
+          type: string
+        forRent:
+          type: boolean
+        budget:
+          type: number
+        bhk:
+          type: string
+        lifestyle:
+          type: array
+          items:
+            type: string
+          description: "Lifestyle preferences e.g. ['near metro', 'quiet area', 'gated community']"
+      required: []
+
+    AiRecommendedProperty:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+        matchScore:
+          type: number
+          description: 0-100 relevance score
+        headline:
+          type: string
+          description: Short one-line AI-generated match reason
+        whyItFits:
+          type: string
+          description: 2-3 sentence personalised explanation
+      required:
+        - propertyId
+        - matchScore
+        - headline
+        - whyItFits
+
+    AiRecommendResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiRecommendedProperty"
+        summary:
+          type: string
+          description: Brief AI summary of the search
+      required:
+        - recommendations
+        - summary

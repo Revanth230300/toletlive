@@ -8,6 +8,36 @@
 import * as zod from "zod";
 
 /**
+ * @summary Get AI-powered property recommendations
+ */
+export const GetAiRecommendationsBody = zod.object({
+  city: zod.string().optional(),
+  forRent: zod.boolean().optional(),
+  budget: zod.number().optional(),
+  bhk: zod.string().optional(),
+  lifestyle: zod
+    .array(zod.string())
+    .optional()
+    .describe(
+      "Lifestyle preferences e.g. ['near metro', 'quiet area', 'gated community']",
+    ),
+});
+
+export const GetAiRecommendationsResponse = zod.object({
+  recommendations: zod.array(
+    zod.object({
+      propertyId: zod.number(),
+      matchScore: zod.number().describe("0-100 relevance score"),
+      headline: zod
+        .string()
+        .describe("Short one-line AI-generated match reason"),
+      whyItFits: zod.string().describe("2-3 sentence personalised explanation"),
+    }),
+  ),
+  summary: zod.string().describe("Brief AI summary of the search"),
+});
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
