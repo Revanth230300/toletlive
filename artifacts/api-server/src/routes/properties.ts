@@ -95,6 +95,53 @@ router.get("/properties/:id", async (req, res) => {
   }
 });
 
+router.delete("/properties/:id", async (req, res) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id" });
+
+    const [existing] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, id));
+    if (!existing) return res.status(404).json({ error: "Not found" });
+    if (existing.postedBy !== userId) return res.status(403).json({ error: "Forbidden" });
+
+    await db.delete(propertiesTable).where(eq(propertiesTable.id, id));
+    return res.json({ success: true });
+  } catch (err) {
+    req.log.error({ err }, "Failed to delete property");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.patch("/properties/:id/status", async (req, res) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id" });
+
+    const { active } = req.body as { active: boolean };
+    if (typeof active !== "boolean") return res.status(400).json({ error: "active must be a boolean" });
+
+    const [existing] = await db.select().from(propertiesTable).where(eq(propertiesTable.id, id));
+    if (!existing) return res.status(404).json({ error: "Not found" });
+    if (existing.postedBy !== userId) return res.status(403).json({ error: "Forbidden" });
+
+    const [updated] = await db
+      .update(propertiesTable)
+      .set({ active })
+      .where(eq(propertiesTable.id, id))
+      .returning();
+    return res.json(updated);
+  } catch (err) {
+    req.log.error({ err }, "Failed to update property status");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.post("/properties", async (req, res) => {
   try {
     const { userId } = getAuth(req);

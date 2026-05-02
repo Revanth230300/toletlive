@@ -61,6 +61,7 @@ export const ListPropertiesResponse = zod.object({
       longitude: zod.number().optional(),
       postedBy: zod.string().optional(),
       viewCount: zod.number(),
+      active: zod.boolean(),
     }),
   ),
   total: zod.number(),
@@ -122,6 +123,7 @@ export const GetMyListingsResponse = zod.object({
       longitude: zod.number().optional(),
       postedBy: zod.string().optional(),
       viewCount: zod.number(),
+      active: zod.boolean(),
     }),
   ),
   total: zod.number(),
@@ -173,6 +175,59 @@ export const GetPropertyResponse = zod.object({
   longitude: zod.number().optional(),
   postedBy: zod.string().optional(),
   viewCount: zod.number(),
+  active: zod.boolean(),
+});
+
+/**
+ * @summary Delete a property listing (owner only)
+ */
+export const DeletePropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeletePropertyResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Set a property listing active or inactive (owner only)
+ */
+export const UpdatePropertyStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePropertyStatusBody = zod.object({
+  active: zod.boolean(),
+});
+
+export const UpdatePropertyStatusResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  pricePerSqft: zod.number().optional(),
+  bhk: zod.string(),
+  area: zod.number(),
+  city: zod.string(),
+  locality: zod.string(),
+  address: zod.string().optional(),
+  propertyType: zod.string(),
+  images: zod.array(zod.string()),
+  amenities: zod.array(zod.string()),
+  verified: zod.boolean(),
+  forRent: zod.boolean(),
+  furnishing: zod.string().optional(),
+  floor: zod.number().optional(),
+  totalFloors: zod.number().optional(),
+  facing: zod.string().optional(),
+  postedAt: zod.string(),
+  contactName: zod.string().optional(),
+  contactPhone: zod.string().optional(),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
+  postedBy: zod.string().optional(),
+  viewCount: zod.number(),
+  active: zod.boolean(),
 });
 
 /**

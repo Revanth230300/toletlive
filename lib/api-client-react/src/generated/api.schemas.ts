@@ -36,6 +36,11 @@ export interface Property {
   longitude?: number;
   postedBy?: string;
   viewCount: number;
+  active: boolean;
+}
+
+export interface UpdatePropertyStatusBody {
+  active: boolean;
 }
 
 export interface MyListingsResponse {
@@ -148,6 +153,10 @@ export type ListPropertiesParams = {
   forRent?: boolean;
   page?: number;
   limit?: number;
+};
+
+export type DeleteProperty200 = {
+  success: boolean;
 };
 
 export type GetPriceTrendsParams = {

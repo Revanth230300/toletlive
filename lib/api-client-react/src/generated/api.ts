@@ -19,6 +19,7 @@ import type {
 import type {
   City,
   CreatePropertyBody,
+  DeleteProperty200,
   Developer,
   GetPriceTrendsParams,
   HealthStatus,
@@ -31,6 +32,7 @@ import type {
   PropertySummary,
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
+  UpdatePropertyStatusBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -533,6 +535,178 @@ export function useGetProperty<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Delete a property listing (owner only)
+ */
+export const getDeletePropertyUrl = (id: number) => {
+  return `/api/properties/${id}`;
+};
+
+export const deleteProperty = async (
+  id: number,
+  options?: RequestInit,
+): Promise<DeleteProperty200> => {
+  return customFetch<DeleteProperty200>(getDeletePropertyUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePropertyMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProperty>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteProperty(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProperty>>
+>;
+
+export type DeletePropertyMutationError = ErrorType<void>;
+
+/**
+ * @summary Delete a property listing (owner only)
+ */
+export const useDeleteProperty = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProperty>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProperty>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePropertyMutationOptions(options));
+};
+
+/**
+ * @summary Set a property listing active or inactive (owner only)
+ */
+export const getUpdatePropertyStatusUrl = (id: number) => {
+  return `/api/properties/${id}/status`;
+};
+
+export const updatePropertyStatus = async (
+  id: number,
+  updatePropertyStatusBody: UpdatePropertyStatusBody,
+  options?: RequestInit,
+): Promise<Property> => {
+  return customFetch<Property>(getUpdatePropertyStatusUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updatePropertyStatusBody),
+  });
+};
+
+export const getUpdatePropertyStatusMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePropertyStatus>>,
+    TError,
+    { id: number; data: BodyType<UpdatePropertyStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePropertyStatus>>,
+  TError,
+  { id: number; data: BodyType<UpdatePropertyStatusBody> },
+  TContext
+> => {
+  const mutationKey = ["updatePropertyStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePropertyStatus>>,
+    { id: number; data: BodyType<UpdatePropertyStatusBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updatePropertyStatus(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePropertyStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePropertyStatus>>
+>;
+export type UpdatePropertyStatusMutationBody =
+  BodyType<UpdatePropertyStatusBody>;
+export type UpdatePropertyStatusMutationError = ErrorType<void>;
+
+/**
+ * @summary Set a property listing active or inactive (owner only)
+ */
+export const useUpdatePropertyStatus = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePropertyStatus>>,
+    TError,
+    { id: number; data: BodyType<UpdatePropertyStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updatePropertyStatus>>,
+  TError,
+  { id: number; data: BodyType<UpdatePropertyStatusBody> },
+  TContext
+> => {
+  return useMutation(getUpdatePropertyStatusMutationOptions(options));
+};
 
 /**
  * @summary List top cities

@@ -29,6 +29,7 @@ export const propertiesTable = pgTable("properties", {
   postedAt: timestamp("posted_at").notNull().defaultNow(),
   postedBy: text("posted_by"),
   viewCount: integer("view_count").notNull().default(0),
+  active: boolean("active").notNull().default(true),
 });
 
 export const insertPropertySchema = createInsertSchema(propertiesTable).omit({ id: true, postedAt: true });
