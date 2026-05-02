@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import {
   ShieldCheck, Eye, Users, TrendingUp, MapPin, Star,
   AlertTriangle, Home, Search, Phone, ArrowRight, Building2,
+  Clock, Camera, MousePointerClick, Footprints,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -35,11 +36,43 @@ const VALUES = [
   },
 ];
 
-const PROBLEM_POINTS = [
-  { icon: <AlertTriangle className="h-5 w-5 text-red-500" />, text: "Fake photos from luxury projects used to advertise rundown flats" },
-  { icon: <AlertTriangle className="h-5 w-5 text-red-500" />, text: "Properties listed as 'available' after they were rented months ago" },
-  { icon: <AlertTriangle className="h-5 w-5 text-red-500" />, text: "Bait-and-switch pricing — quoted rent doubles once you visit" },
-  { icon: <AlertTriangle className="h-5 w-5 text-red-500" />, text: "Brokers demanding one-to-two month commissions for zero value-add" },
+const PROBLEMS = [
+  {
+    tag: "Problem #1",
+    tagColor: "#c82014",
+    icon: <MousePointerClick className="h-7 w-7" />,
+    iconBg: "#fef2f2",
+    iconColor: "#c82014",
+    headline: "Half of rental listings are broker clickbait",
+    subhead: "Attractive listings designed purely to capture your phone number — not to rent you a home.",
+    body: "When a broker posts a beautifully photographed flat at ₹8,000/month in a prime locality, they know it doesn't exist at that price. The goal isn't to rent you that flat — it's to make you call. The moment you do, you're a lead. The property is 'just gone', but they have three 'similar' ones to show you — at twice the price, and with a commission on top. This bait-and-switch has become so normalised that most tenants don't even realise it's happening. An estimated 1 in 2 listings on major Indian portals is a ghost property: already rented, never available, or outright fabricated.",
+    points: [
+      { icon: <Camera className="h-4 w-4 text-red-500" />, text: "Stock photos from luxury developments used for budget flats" },
+      { icon: <AlertTriangle className="h-4 w-4 text-red-500" />, text: "Listed as 'available' months after the property was rented" },
+      { icon: <AlertTriangle className="h-4 w-4 text-red-500" />, text: "Quoted rent ₹8K — actual price ₹18K once you visit" },
+      { icon: <AlertTriangle className="h-4 w-4 text-red-500" />, text: "Broker commissions of 1–2 months added on after contact" },
+    ],
+    answer: "InstaVerify™ GPS-locks photo uploads to the physical property. ListingShield lets every tenant who visits flag a fake with one tap — triggering a public fraud warning.",
+    answerIcon: <ShieldCheck className="h-5 w-5 text-emerald-600" />,
+  },
+  {
+    tag: "Problem #2",
+    tagColor: "#92400e",
+    icon: <Clock className="h-7 w-7" />,
+    iconBg: "#fffbeb",
+    iconColor: "#d97706",
+    headline: "\"5 minutes from metro\" is a lie you'll live with for years",
+    subhead: "Marketing commute claims are crow-fly distances. Your actual commute happens in traffic, on broken footpaths, in 38°C heat.",
+    body: "Every property listing in India measures commute using a straight line on a map — the distance a bird would fly, ignoring roads, intersections, footpaths (or their absence), and the reality of peak-hour pedestrian conditions. \"5-minute walk to Indiranagar Metro\" can easily become a 22-minute ordeal across a non-signalised road, along a footpath that disappears halfway, during Bengaluru monsoon at 8:45 AM. Tenants sign 11-month leases based on these claims. There's no law requiring accuracy. No portal fact-checks it. You only discover the truth on Day 1 of your commute.",
+    points: [
+      { icon: <Footprints className="h-4 w-4 text-amber-600" />, text: "Straight-line distance ≠ actual footpath distance" },
+      { icon: <AlertTriangle className="h-4 w-4 text-amber-600" />, text: "Peak-hour sidewalk crowding, signals, and road crossings ignored" },
+      { icon: <AlertTriangle className="h-4 w-4 text-amber-600" />, text: "No portal verifies or fact-checks commute claims" },
+      { icon: <AlertTriangle className="h-4 w-4 text-amber-600" />, text: "Tenants locked into 11-month leases before discovering the truth" },
+    ],
+    answer: "Every tolet.live property page shows real peak-hour walk estimates, live weather conditions, a 7-day forecast, and a visit-timing score — so you know what the commute actually feels like before you sign.",
+    answerIcon: <MapPin className="h-5 w-5 text-emerald-600" />,
+  },
 ];
 
 const SOLUTIONS = [
@@ -125,36 +158,67 @@ export default function About() {
         </div>
       </section>
 
-      {/* ── The Problem ── */}
+      {/* ── Why We Exist ── */}
       <section className="py-16 md:py-20 bg-muted/30">
         <div className="container px-4 md:px-6 max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-red-500 mb-3 block">Why We Exist</span>
-              <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-4" style={{ letterSpacing: "-0.02em" }}>
-                India's rental market is broken — and tenants pay the price
-              </h2>
-              <p className="text-muted-foreground leading-relaxed mb-6">
-                Every year, millions of Indians relocating for work or education waste weeks chasing phantom listings,
-                paying broker commissions for properties they never see, or losing advance deposits to fraudulent landlords.
-                We lived this problem ourselves. We built the solution.
-              </p>
-              <ul className="flex flex-col gap-3">
-                {PROBLEM_POINTS.map(({ icon, text }) => (
-                  <li key={text} className="flex items-start gap-3 text-sm text-foreground/80">
-                    <span className="shrink-0 mt-0.5">{icon}</span>
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-3xl overflow-hidden shadow-xl">
-              <img
-                src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80&auto=format&fit=crop"
-                alt="Indian apartment search"
-                className="w-full h-80 object-cover"
-              />
-            </div>
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-red-500 mb-3 block">Why We Exist</span>
+            <h2 className="text-3xl md:text-4xl font-bold leading-tight" style={{ letterSpacing: "-0.02em" }}>
+              Two lies that cost Indian tenants billions every year
+            </h2>
+            <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
+              We didn't build tolet.live because the market needed another portal. We built it because the two most fundamental things tenants rely on — listings and commute times — are both systematically dishonest.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-8">
+            {PROBLEMS.map(({ tag, tagColor, icon, iconBg, iconColor, headline, subhead, body, points, answer, answerIcon }) => (
+              <div key={tag} className="rounded-3xl border border-border/60 bg-white dark:bg-card overflow-hidden shadow-sm">
+                <div className="p-6 md:p-8">
+                  <div className="flex items-start gap-5 mb-5">
+                    <div
+                      className="shrink-0 h-14 w-14 rounded-2xl flex items-center justify-center"
+                      style={{ backgroundColor: iconBg, color: iconColor }}
+                    >
+                      {icon}
+                    </div>
+                    <div>
+                      <span
+                        className="text-xs font-bold uppercase tracking-widest mb-1 block"
+                        style={{ color: tagColor }}
+                      >
+                        {tag}
+                      </span>
+                      <h3 className="text-xl md:text-2xl font-bold leading-snug" style={{ letterSpacing: "-0.02em" }}>
+                        {headline}
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-1">{subhead}</p>
+                    </div>
+                  </div>
+
+                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-5 border-l-2 pl-4 border-border/60">
+                    {body}
+                  </p>
+
+                  <ul className="grid sm:grid-cols-2 gap-2 mb-6">
+                    {points.map(({ icon: pIcon, text }) => (
+                      <li key={text} className="flex items-start gap-2.5 text-sm text-foreground/80">
+                        <span className="shrink-0 mt-0.5">{pIcon}</span>
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 p-4 border border-emerald-100 dark:border-emerald-900/40">
+                    <span className="shrink-0 mt-0.5">{answerIcon}</span>
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 block mb-1">How tolet.live fixes this</span>
+                      <p className="text-sm text-emerald-900 dark:text-emerald-100 leading-relaxed">{answer}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
