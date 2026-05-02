@@ -169,6 +169,47 @@ export interface Developer {
   rating: number;
 }
 
+export type SubscriptionPlan =
+  (typeof SubscriptionPlan)[keyof typeof SubscriptionPlan];
+
+export const SubscriptionPlan = {
+  free: "free",
+  pro: "pro",
+  premium: "premium",
+} as const;
+
+export type SubscriptionStatus =
+  (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+export const SubscriptionStatus = {
+  active: "active",
+  cancelled: "cancelled",
+  expired: "expired",
+} as const;
+
+export interface Subscription {
+  id?: number | null;
+  userId: string;
+  plan: SubscriptionPlan;
+  status: SubscriptionStatus;
+  startedAt: string;
+  expiresAt?: string | null;
+  createdAt: string;
+}
+
+export type UpsertSubscriptionBodyPlan =
+  (typeof UpsertSubscriptionBodyPlan)[keyof typeof UpsertSubscriptionBodyPlan];
+
+export const UpsertSubscriptionBodyPlan = {
+  free: "free",
+  pro: "pro",
+  premium: "premium",
+} as const;
+
+export interface UpsertSubscriptionBody {
+  plan: UpsertSubscriptionBodyPlan;
+}
+
 export interface PriceTrend {
   month: string;
   city: string;
@@ -195,6 +236,10 @@ export type DeleteProperty200 = {
 export type GetPropertyEnquiries200 = {
   enquiries: Enquiry[];
   total: number;
+};
+
+export type CancelSubscription200 = {
+  success: boolean;
 };
 
 export type GetPriceTrendsParams = {

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Building2, User, Menu, Moon, Sun, Plus, LogOut, Heart, LayoutDashboard } from "lucide-react";
+import { Building2, User, Menu, Moon, Sun, Plus, LogOut, Heart, LayoutDashboard, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -57,6 +57,15 @@ export function Navbar() {
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               Projects
+            </Link>
+            <Link
+              href="/pricing"
+              className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                location === "/pricing" ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Pricing
             </Link>
           </nav>
         </div>
@@ -184,6 +193,10 @@ export function Navbar() {
                   </Link>
                   <Link href="/post-property" className="text-lg font-medium text-primary">
                     Post Property (Free)
+                  </Link>
+                  <Link href="/pricing" className="text-lg font-medium flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-amber-500" />
+                    Pricing & Plans
                   </Link>
                   <Show when="signed-in">
                     <Link href="/my-listings" className="text-lg font-medium">

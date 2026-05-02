@@ -21,6 +21,8 @@ tags:
     description: Price trends
   - name: storage
     description: File storage operations
+  - name: subscriptions
+    description: User subscription plans
 paths:
   /healthz:
     get:
@@ -366,6 +368,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestUploadUrlResponse"
+
+  /subscriptions/mine:
+    get:
+      operationId: getMySubscription
+      tags: [subscriptions]
+      summary: Get the current user's subscription
+      responses:
+        "200":
+          description: Current subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          description: Unauthorized
+    delete:
+      operationId: cancelSubscription
+      tags: [subscriptions]
+      summary: Cancel the current user's subscription
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+        "401":
+          description: Unauthorized
+
+  /subscriptions:
+    post:
+      operationId: upsertSubscription
+      tags: [subscriptions]
+      summary: Subscribe or upgrade to a plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSubscriptionBody"
+      responses:
+        "201":
+          description: Subscription created or updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          description: Unauthorized
 
   /price-trends:
     get:
@@ -794,6 +850,43 @@ components:
         - projectsCompleted
         - cities
         - rating
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        userId:
+          type: string
+        plan:
+          type: string
+          enum: [free, pro, premium]
+        status:
+          type: string
+          enum: [active, cancelled, expired]
+        startedAt:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - userId
+        - plan
+        - status
+        - startedAt
+        - createdAt
+
+    UpsertSubscriptionBody:
+      type: object
+      properties:
+        plan:
+          type: string
+          enum: [free, pro, premium]
+      required:
+        - plan
 
     PriceTrend:
       type: object

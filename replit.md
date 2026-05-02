@@ -49,6 +49,7 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - `projects` — 6 trending developer projects
 - `developers` — 6 featured developers (Sobha, DLF, Godrej, Prestige, Brigade, Lodha)
 - `price_trends` — Monthly price per sqft data for Bengaluru, Mumbai, Pune
+- `subscriptions` — User subscription records (plan: free/pro/premium, status, expiry)
 
 ## Key Commands
 

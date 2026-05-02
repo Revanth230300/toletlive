@@ -15,6 +15,7 @@ import PropertyDetail from "@/pages/property-detail";
 import PostProperty from "@/pages/post-property";
 import MyListings from "@/pages/my-listings";
 import EditListing from "@/pages/edit-listing";
+import Pricing from "@/pages/pricing";
 import NotFound from "@/pages/not-found";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 
@@ -215,6 +216,7 @@ function Router() {
           <Route path="/edit-listing/:id">
             {() => <ProtectedRoute component={EditListing} />}
           </Route>
+          <Route path="/pricing" component={Pricing} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />

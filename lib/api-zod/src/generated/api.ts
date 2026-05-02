@@ -390,6 +390,33 @@ export const RequestUploadUrlResponse = zod.object({
 });
 
 /**
+ * @summary Get the current user's subscription
+ */
+export const GetMySubscriptionResponse = zod.object({
+  id: zod.number().nullish(),
+  userId: zod.string(),
+  plan: zod.enum(["free", "pro", "premium"]),
+  status: zod.enum(["active", "cancelled", "expired"]),
+  startedAt: zod.string(),
+  expiresAt: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Cancel the current user's subscription
+ */
+export const CancelSubscriptionResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Subscribe or upgrade to a plan
+ */
+export const UpsertSubscriptionBody = zod.object({
+  plan: zod.enum(["free", "pro", "premium"]),
+});
+
+/**
  * @summary Get price trend data by city
  */
 export const GetPriceTrendsQueryParams = zod.object({
