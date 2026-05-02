@@ -362,31 +362,27 @@ export default function PropertyDetail() {
 
             {/* ── Location ── */}
             <div>
-              <h2 className="text-xl font-bold mb-4">Location</h2>
-              <div className="rounded-2xl overflow-hidden border border-border/60">
-                <div className="p-4 border-b border-border/50 bg-card">
-                  <p className="font-semibold text-foreground">{property.locality}, {property.city}</p>
-                  {property.address && (
-                    <p className="text-sm text-muted-foreground mt-0.5">{property.address}</p>
-                  )}
-                </div>
-                <div className="relative h-48 bg-muted">
-                  <img
-                    src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=60"
-                    alt="Map"
-                    className="w-full h-full object-cover opacity-50"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex flex-col items-center gap-1">
-                      <MapPin className="h-8 w-8 text-primary drop-shadow-lg" />
-                      <Badge className="bg-white text-foreground shadow font-semibold text-xs">
-                        {property.locality}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <h2 className="text-xl font-bold mb-2">Location</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                <MapPin className="inline h-3.5 w-3.5 text-primary mr-1" />
+                {property.locality}, {property.city}
+                {property.address && ` — ${property.address}`}
+              </p>
+              <PropertyMap
+                locality={property.locality}
+                city={property.city}
+                address={property.address}
+                onCoordsReady={(lat, lng) => setMapCoords({ lat, lng })}
+              />
             </div>
+
+            {/* ── Nearby Places ── */}
+            {mapCoords && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Nearby Places</h2>
+                <NearbyPlaces lat={mapCoords.lat} lng={mapCoords.lng} />
+              </div>
+            )}
 
             {/* ── EMI Calculator ── */}
             {!property.forRent && (
