@@ -6,13 +6,13 @@ import {
   Building,
   ChevronRight,
   TrendingUp,
-  SlidersHorizontal,
   Home as HomeIcon,
   Key,
   BedSingle,
   Landmark,
   Store,
   Bell,
+  ArrowRight,
 } from "lucide-react";
 import {
   useListTrendingProjects,
@@ -28,19 +28,16 @@ import { PropertyCard } from "@/components/property-card";
 import { ProjectCard } from "@/components/project-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { formatIndianCurrency } from "@/lib/format";
 
 const CATEGORIES = [
-  { label: "Buy", icon: HomeIcon, color: "bg-emerald-100 text-emerald-700", href: "/properties?forRent=false" },
-  { label: "Rent", icon: Key, color: "bg-blue-100 text-blue-700", href: "/properties?forRent=true" },
-  { label: "PG", icon: BedSingle, color: "bg-orange-100 text-orange-700", href: "/properties" },
-  { label: "Plots", icon: Landmark, color: "bg-yellow-100 text-yellow-700", href: "/properties" },
-  { label: "Commercial", icon: Store, color: "bg-purple-100 text-purple-700", href: "/properties" },
+  { label: "Buy",        icon: HomeIcon, href: "/properties?forRent=false" },
+  { label: "Rent",       icon: Key,      href: "/properties?forRent=true" },
+  { label: "PG",         icon: BedSingle,href: "/properties" },
+  { label: "Plots",      icon: Landmark, href: "/properties" },
+  { label: "Commercial", icon: Store,    href: "/properties" },
 ];
 
-const POPULAR_CITIES = [
-  "Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune",
-];
+const POPULAR_CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -62,133 +59,195 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] pb-16 md:pb-0">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)]">
 
-      {/* ── Hero search bar ── */}
-      <section className="bg-gradient-to-br from-primary/10 via-primary/5 to-background pt-8 pb-10 px-4 md:px-6">
-        <div className="container max-w-3xl mx-auto">
+      {/* ── Full-bleed hero ── */}
+      <section className="relative min-h-[88vh] flex flex-col items-center justify-center overflow-hidden">
 
-          {/* Mobile top bar */}
-          <div className="flex items-center justify-between mb-5 md:hidden">
-            <button
-              className="flex items-center gap-1.5 text-foreground font-semibold text-base"
-              onClick={() => {}}
+        {/* Background photo */}
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&q=85&auto=format&fit=crop"
+            alt="Modern home"
+            className="w-full h-full object-cover"
+          />
+          {/* Gradient overlay — dark at edges, lighter in center so search card reads cleanly */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: "linear-gradient(to bottom, rgba(20,40,30,0.52) 0%, rgba(20,40,30,0.30) 45%, rgba(20,40,30,0.55) 100%)",
+            }}
+          />
+        </div>
+
+        {/* Hero content */}
+        <div className="relative z-10 w-full max-w-2xl mx-auto px-4 flex flex-col items-center gap-6">
+
+          {/* Headline */}
+          <div className="text-center">
+            <p
+              className="text-xs font-semibold uppercase tracking-widest mb-3 text-white/70"
             >
-              <MapPin className="h-4 w-4 text-primary" />
-              Bangalore
-              <svg className="h-3.5 w-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            <button className="relative p-2 rounded-full hover:bg-muted transition-colors">
-              <Bell className="h-5 w-5 text-foreground" />
-            </button>
-          </div>
-
-          {/* Headline - desktop only */}
-          <div className="hidden md:block text-center mb-8">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3">
-              Find Your Dream Home
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Search across lakhs of properties in India's top cities
+              India's Most Trusted Real Estate Portal
             </p>
+            <h1
+              className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight"
+              style={{ letterSpacing: "-0.02em", textShadow: "0 2px 12px rgba(0,0,0,0.3)" }}
+            >
+              Find Your Perfect Home
+            </h1>
           </div>
 
-          {/* Search bar */}
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" />
-              <Input
-                placeholder="Search locality, landmark, project..."
-                className="pl-10 h-12 rounded-xl text-base bg-background shadow-sm border-border/60"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+          {/* Floating search card */}
+          <div
+            className="w-full bg-white rounded-2xl p-5 md:p-6"
+            style={{ boxShadow: "0 0 6px rgba(0,0,0,0.24), 0 8px 24px rgba(0,0,0,0.18)" }}
+          >
+            {/* Buy / Rent toggle */}
+            <div className="flex gap-1 mb-4">
+              {["Buy", "Rent"].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setForRent(tab === "Rent")}
+                  className="px-5 py-1.5 text-sm font-semibold rounded-full transition-all"
+                  style={
+                    (tab === "Rent") === forRent
+                      ? { backgroundColor: "#00754A", color: "#fff", border: "1px solid #00754A" }
+                      : { backgroundColor: "transparent", color: "rgba(0,0,0,0.58)", border: "1px solid rgba(0,0,0,0.18)" }
+                  }
+                >
+                  {tab}
+                </button>
+              ))}
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="h-12 w-12 rounded-xl border-border/60 shrink-0"
-              onClick={() => setLocation("/properties")}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-            </Button>
-            <Button type="submit" className="h-12 px-5 rounded-xl font-semibold shadow-sm shrink-0 hidden md:flex">
-              Search
-            </Button>
-          </form>
 
-          {/* Category tabs */}
-          <div className="flex gap-4 mt-5 overflow-x-auto pb-1 scrollbar-hide">
-            {CATEGORIES.map(({ label, icon: Icon, color, href }) => (
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "rgba(0,0,0,0.40)" }} />
+                <Input
+                  placeholder="Search by city, locality, or landmark…"
+                  className="pl-10 h-12 text-sm bg-stone-50 border-stone-200 rounded-xl focus:border-[#00754A] focus:ring-[#00754A]"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              <Button
+                type="submit"
+                className="h-12 px-7 font-semibold text-sm shrink-0"
+                style={{
+                  backgroundColor: "#00754A",
+                  color: "#fff",
+                  borderRadius: "50px",
+                  border: "1px solid #00754A",
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                Search Properties
+              </Button>
+            </form>
+
+            {/* Quick-city links */}
+            <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-stone-100">
+              <span className="text-xs font-medium" style={{ color: "rgba(0,0,0,0.40)" }}>Popular:</span>
+              {POPULAR_CITIES.map((city) => (
+                <button
+                  key={city}
+                  onClick={() => setLocation(`/properties?city=${city}`)}
+                  className="text-xs font-semibold hover:underline transition-colors"
+                  style={{ color: "#006241" }}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Category quick-links below card */}
+          <div className="flex gap-5 md:gap-8 overflow-x-auto pb-1 w-full justify-center">
+            {CATEGORIES.map(({ label, icon: Icon, href }) => (
               <button
                 key={label}
                 onClick={() => setLocation(href)}
-                className={`flex flex-col items-center gap-2 shrink-0 group`}
+                className="flex flex-col items-center gap-1.5 shrink-0 group"
               >
-                <div className={`h-14 w-14 rounded-2xl ${color} flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm`}>
-                  <Icon className="h-6 w-6" />
+                <div
+                  className="h-13 w-13 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform"
+                  style={{ backgroundColor: "rgba(255,255,255,0.18)", backdropFilter: "blur(4px)", width: 52, height: 52 }}
+                >
+                  <Icon className="h-6 w-6 text-white" />
                 </div>
-                <span className="text-xs font-semibold text-foreground/80 whitespace-nowrap">{label}</span>
+                <span className="text-xs font-semibold text-white/90 whitespace-nowrap">{label}</span>
               </button>
             ))}
           </div>
         </div>
+
+        {/* Mobile location / notif bar — floats top */}
+        <div className="absolute top-4 left-4 right-4 flex items-center justify-between md:hidden z-20">
+          <button className="flex items-center gap-1 text-white font-semibold text-sm bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full">
+            <MapPin className="h-3.5 w-3.5" />
+            Bangalore
+            <svg className="h-3 w-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <button className="p-2 rounded-full bg-white/15 backdrop-blur-sm">
+            <Bell className="h-5 w-5 text-white" />
+          </button>
+        </div>
       </section>
 
       {/* ── Featured Properties ── */}
-      <section className="py-8 md:py-14 px-4 md:px-6">
+      <section className="py-12 md:py-16 px-4 md:px-6">
         <div className="container">
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">Featured Properties</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">Handpicked listings for you</p>
+              <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "#00754A", letterSpacing: "0.08em" }}>
+                Handpicked for you
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>Featured Properties</h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="text-primary font-semibold hover:text-primary"
+              className="font-semibold gap-1"
+              style={{ color: "#00754A" }}
               onClick={() => setLocation("/properties")}
             >
-              See all <ChevronRight className="ml-0.5 h-4 w-4" />
+              See all <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
 
           {/* Buy / Rent toggle */}
-          <div className="flex gap-2 mb-5">
-            <button
-              onClick={() => setForRent(false)}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
-                !forRent ? "bg-primary text-white border-primary" : "border-border/60 text-muted-foreground hover:border-primary/40"
-              }`}
-            >
-              Buy
-            </button>
-            <button
-              onClick={() => setForRent(true)}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
-                forRent ? "bg-primary text-white border-primary" : "border-border/60 text-muted-foreground hover:border-primary/40"
-              }`}
-            >
-              Rent
-            </button>
+          <div className="flex gap-2 mb-6">
+            {["Buy", "Rent"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setForRent(tab === "Rent")}
+                className="px-5 py-1.5 rounded-full text-sm font-semibold border transition-all"
+                style={
+                  (tab === "Rent") === forRent
+                    ? { backgroundColor: "#00754A", color: "#fff", border: "1px solid #00754A" }
+                    : { backgroundColor: "transparent", color: "rgba(0,0,0,0.55)", border: "1px solid rgba(0,0,0,0.18)" }
+                }
+              >
+                {tab}
+              </button>
+            ))}
           </div>
 
           {isLoadingProperties ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="space-y-3">
                   <Skeleton className="h-52 w-full rounded-2xl" />
                   <Skeleton className="h-5 w-3/4" />
                   <Skeleton className="h-4 w-1/2" />
-                  <Skeleton className="h-4 w-2/3" />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {propertiesList?.properties.map((property) => (
                 <PropertyCard key={property.id} property={property} />
               ))}
@@ -197,7 +256,7 @@ export default function Home() {
 
           <Button
             variant="outline"
-            className="w-full mt-6 rounded-xl h-11 font-semibold md:hidden"
+            className="w-full mt-6 h-11 font-semibold md:hidden"
             onClick={() => setLocation("/properties")}
           >
             View All Properties
@@ -206,16 +265,21 @@ export default function Home() {
       </section>
 
       {/* ── Popular Cities ── */}
-      <section className="py-8 md:py-14 bg-muted/30 px-4 md:px-6">
+      <section className="py-12 md:py-16 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>
         <div className="container">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-2xl font-bold tracking-tight">Top Cities</h2>
-            <Button variant="ghost" size="sm" className="text-primary font-semibold hover:text-primary">
-              See all <ChevronRight className="ml-0.5 h-4 w-4" />
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "#00754A", letterSpacing: "0.08em" }}>
+                Explore by location
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>Top Cities</h2>
+            </div>
+            <Button variant="ghost" size="sm" className="font-semibold gap-1" style={{ color: "#00754A" }}>
+              See all <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
 
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-3 md:gap-4">
             {(cities && cities.length > 0
               ? cities.slice(0, 6).map((c) => ({ name: c.name, count: c.propertiesCount, img: c.imageUrl }))
               : POPULAR_CITIES.map((name) => ({ name, count: null, img: null }))
@@ -225,25 +289,19 @@ export default function Home() {
                 onClick={() => setLocation(`/properties?city=${name}`)}
                 className="flex flex-col items-center gap-2 group"
               >
-                <div className="w-full aspect-square rounded-2xl overflow-hidden bg-muted relative">
+                <div className="w-full aspect-square rounded-2xl overflow-hidden bg-muted relative shadow-sm">
                   {img ? (
-                    <img
-                      src={img}
-                      alt={name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
+                    <img src={img} alt={name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                      <MapPin className="h-6 w-6 text-primary/60" />
+                    <div className="w-full h-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #d4e9e2 0%, #b8d9cc 100%)" }}>
+                      <MapPin className="h-6 w-6" style={{ color: "#006241" }} />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors rounded-2xl" />
+                  <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors rounded-2xl" />
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-semibold text-foreground">{name}</p>
-                  {count != null && (
-                    <p className="text-[10px] text-muted-foreground">{count} props</p>
-                  )}
+                  <p className="text-xs font-bold" style={{ color: "rgba(0,0,0,0.80)" }}>{name}</p>
+                  {count != null && <p className="text-[10px]" style={{ color: "rgba(0,0,0,0.45)" }}>{count} props</p>}
                 </div>
               </button>
             ))}
@@ -251,28 +309,81 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Trending Projects ── */}
-      {trendingProjects && trendingProjects.length > 0 && (
-        <section className="py-8 md:py-14 px-4 md:px-6">
-          <div className="container">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight">Trending Projects</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">Most sought-after new launches</p>
+      {/* ── House Green feature band ── */}
+      <section
+        className="py-14 md:py-20 px-4 md:px-6"
+        style={{ backgroundColor: "#1E3932" }}
+      >
+        <div className="container">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.55)", letterSpacing: "0.1em" }}>
+                List for free
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4" style={{ letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+                Sell or rent your property faster than ever
+              </h2>
+              <p className="text-base mb-7" style={{ color: "rgba(255,255,255,0.70)", lineHeight: 1.6 }}>
+                Post your property on HomeVista for free and reach lakhs of genuine buyers and tenants across India.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  onClick={() => setLocation("/post-property")}
+                  className="font-semibold"
+                  style={{ backgroundColor: "#fff", color: "#00754A", border: "1px solid #fff", borderRadius: "50px", padding: "10px 24px" }}
+                >
+                  Post Property Free
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setLocation("/properties")}
+                  className="font-semibold"
+                  style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.50)", borderRadius: "50px", padding: "10px 24px" }}
+                >
+                  Browse Listings <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
               </div>
             </div>
+            <div className="hidden md:grid grid-cols-2 gap-4 shrink-0">
+              {[
+                { num: "2M+", label: "Properties Listed" },
+                { num: "500K+", label: "Happy Families" },
+                { num: "50+", label: "Cities Covered" },
+                { num: "4.8★", label: "App Rating" },
+              ].map(({ num, label }) => (
+                <div
+                  key={label}
+                  className="rounded-2xl px-6 py-5 text-center"
+                  style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
+                >
+                  <p className="text-2xl font-bold text-white mb-1" style={{ letterSpacing: "-0.02em" }}>{num}</p>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.60)" }}>{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* ── Trending Projects ── */}
+      {trendingProjects && trendingProjects.length > 0 && (
+        <section className="py-12 md:py-16 px-4 md:px-6">
+          <div className="container">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "#00754A", letterSpacing: "0.08em" }}>
+                  New launches
+                </p>
+                <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>Trending Projects</h2>
+              </div>
+            </div>
             {isLoadingProjects ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-60 w-full rounded-2xl" />
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-60 w-full rounded-2xl" />)}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                {trendingProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {trendingProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
               </div>
             )}
           </div>
@@ -280,70 +391,72 @@ export default function Home() {
       )}
 
       {/* ── Market Trends + Developers ── */}
-      <section className="py-8 md:py-14 bg-muted/30 px-4 md:px-6">
+      <section className="py-12 md:py-16 px-4 md:px-6 pb-20 md:pb-16" style={{ backgroundColor: "#f2f0eb" }}>
         <div className="container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
 
-            {/* Price Trends */}
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                <h2 className="text-2xl font-bold tracking-tight">Market Trends</h2>
+              <div className="flex items-center gap-2 mb-1">
+                <TrendingUp className="h-5 w-5" style={{ color: "#00754A" }} />
+                <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#00754A", letterSpacing: "0.08em" }}>Insights</p>
               </div>
-              <p className="text-sm text-muted-foreground mb-5">Avg. price per sq.ft in top cities</p>
+              <h2 className="text-2xl md:text-3xl font-bold mb-1" style={{ letterSpacing: "-0.02em" }}>Market Trends</h2>
+              <p className="text-sm mb-5" style={{ color: "rgba(0,0,0,0.55)" }}>Avg. price per sq.ft in top cities</p>
 
-              <Card className="p-5 border-border/50 shadow-sm rounded-2xl">
+              <Card className="p-5 shadow-sm rounded-2xl border-0" style={{ backgroundColor: "#fff" }}>
                 {priceTrends && priceTrends.length > 0 ? (
                   <div className="h-[260px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={priceTrends} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                        <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                        <XAxis dataKey="month" stroke="rgba(0,0,0,0.35)" fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis stroke="rgba(0,0,0,0.35)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v}`} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: "hsl(var(--background))", borderColor: "hsl(var(--border))", borderRadius: "8px" }}
-                          itemStyle={{ color: "hsl(var(--foreground))" }}
+                          contentStyle={{ backgroundColor: "#fff", borderColor: "rgba(0,0,0,0.08)", borderRadius: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.10)" }}
+                          itemStyle={{ color: "rgba(0,0,0,0.80)" }}
                         />
                         <Legend />
-                        <Line type="monotone" dataKey="avgPricePerSqft" name="Avg ₹/sq.ft" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="avgPricePerSqft" name="Avg ₹/sq.ft" stroke="#00754A" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="h-[260px] flex items-center justify-center text-muted-foreground text-sm">
+                  <div className="h-[260px] flex items-center justify-center text-sm" style={{ color: "rgba(0,0,0,0.40)" }}>
                     No trend data available
                   </div>
                 )}
               </Card>
             </div>
 
-            {/* Top Developers */}
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Building className="h-5 w-5 text-primary" />
-                <h2 className="text-2xl font-bold tracking-tight">Top Developers</h2>
+              <div className="flex items-center gap-2 mb-1">
+                <Building className="h-5 w-5" style={{ color: "#00754A" }} />
+                <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#00754A", letterSpacing: "0.08em" }}>Partners</p>
               </div>
-              <p className="text-sm text-muted-foreground mb-5">Leading real estate brands in India</p>
+              <h2 className="text-2xl md:text-3xl font-bold mb-1" style={{ letterSpacing: "-0.02em" }}>Top Developers</h2>
+              <p className="text-sm mb-5" style={{ color: "rgba(0,0,0,0.55)" }}>Leading real estate brands in India</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {developers?.slice(0, 4).map((dev) => (
-                  <Card key={dev.id} className="p-4 border-border/50 shadow-sm rounded-2xl hover:shadow-md transition-shadow flex flex-col gap-3">
+                  <Card key={dev.id} className="p-4 shadow-sm rounded-2xl border-0 hover:shadow-md transition-shadow flex flex-col gap-3" style={{ backgroundColor: "#fff" }}>
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-muted flex items-center justify-center overflow-hidden shrink-0">
-                        {dev.logoUrl ? (
-                          <img src={dev.logoUrl} alt={dev.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <Building className="h-5 w-5 text-muted-foreground" />
-                        )}
+                      <div className="w-11 h-11 rounded-xl bg-stone-100 flex items-center justify-center overflow-hidden shrink-0">
+                        {dev.logoUrl
+                          ? <img src={dev.logoUrl} alt={dev.name} className="w-full h-full object-cover" />
+                          : <Building className="h-5 w-5" style={{ color: "rgba(0,0,0,0.35)" }} />
+                        }
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-semibold text-sm truncate">{dev.name}</h3>
-                        <p className="text-xs text-muted-foreground">{dev.yearsActive} yrs exp</p>
+                        <p className="text-xs" style={{ color: "rgba(0,0,0,0.45)" }}>{dev.yearsActive} yrs exp</p>
                       </div>
                     </div>
-                    <div className="flex justify-between items-center text-xs border-t pt-3 mt-auto">
-                      <span className="text-muted-foreground">{dev.projectsCompleted} Projects</span>
-                      <span className="bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
+                    <div className="flex justify-between items-center text-xs pt-3 mt-auto" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+                      <span style={{ color: "rgba(0,0,0,0.50)" }}>{dev.projectsCompleted} Projects</span>
+                      <span
+                        className="font-semibold px-2 py-0.5 rounded-full"
+                        style={{ backgroundColor: "#d4e9e2", color: "#006241" }}
+                      >
                         {dev.cities.length} Cities
                       </span>
                     </div>
