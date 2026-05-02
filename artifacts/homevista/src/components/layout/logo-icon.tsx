@@ -11,16 +11,16 @@ export function LogoIcon({ className = "h-5 w-5", color = "white" }: LogoIconPro
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      {/* House silhouette */}
+      {/* House silhouette — inset from edges for breathing room */}
       <path
-        d="M10 2L2 8.5H3.8V18H16.2V8.5H18L10 2Z"
+        d="M10 3.5L3.5 9H5V17H15V9H16.5L10 3.5Z"
         fill={color}
       />
-      {/* Keyhole circle — reveals green bg */}
-      <circle cx="10" cy="11.6" r="2" fill="#006241" />
+      {/* Keyhole circle */}
+      <circle cx="10" cy="11.8" r="1.7" fill="#006241" />
       {/* Keyhole stem */}
       <path
-        d="M8.6 13.2L8.2 16.6H11.8L11.4 13.2Z"
+        d="M8.8 13.2L8.5 16H11.5L11.2 13.2Z"
         fill="#006241"
       />
     </svg>
