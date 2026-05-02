@@ -434,6 +434,40 @@ export const ToggleShortlistResponse = zod.object({
 });
 
 /**
+ * @summary Get fraud report summary for a property
+ */
+export const GetPropertyFraudSummaryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyFraudSummaryResponse = zod.object({
+  total: zod.number(),
+  breakdown: zod.record(zod.string(), zod.number()),
+});
+
+/**
+ * @summary Report a fraudulent listing
+ */
+export const CreateFraudReportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const createFraudReportBodyCommentMax = 500;
+
+export const CreateFraudReportBody = zod.object({
+  reason: zod.enum([
+    "fake_photos",
+    "property_unavailable",
+    "bait_and_switch",
+    "wrong_location",
+    "fake_contact",
+    "price_mismatch",
+    "other",
+  ]),
+  comment: zod.string().max(createFraudReportBodyCommentMax).optional(),
+});
+
+/**
  * @summary Get 7-day weather forecast near a property
  */
 export const GetPropertyForecastParams = zod.object({

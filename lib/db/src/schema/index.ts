@@ -10,3 +10,4 @@ export * from "./messages";
 export * from "./verifications";
 export * from "./shortlists";
 export * from "./walk-reports";
+export * from "./fraud-reports";

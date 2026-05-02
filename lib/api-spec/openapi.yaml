@@ -416,6 +416,56 @@ paths:
         "401":
           description: Unauthorized
 
+  /properties/{id}/fraud-reports/summary:
+    get:
+      operationId: getPropertyFraudSummary
+      tags: [properties]
+      summary: Get fraud report summary for a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fraud report summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudReportSummary"
+
+  /properties/{id}/fraud-reports:
+    post:
+      operationId: createFraudReport
+      tags: [properties]
+      summary: Report a fraudulent listing
+      security:
+        - ClerkAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFraudReportBody"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudReportSubmitResult"
+        "400":
+          description: Already reported or invalid
+        "401":
+          description: Unauthorized
+
   /properties/{id}/forecast:
     get:
       operationId: getPropertyForecast
@@ -1228,6 +1278,49 @@ components:
         - score
         - status
         - createdAt
+
+    FraudReportSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        breakdown:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+        - total
+        - breakdown
+
+    CreateFraudReportBody:
+      type: object
+      properties:
+        reason:
+          type: string
+          enum:
+            - fake_photos
+            - property_unavailable
+            - bait_and_switch
+            - wrong_location
+            - fake_contact
+            - price_mismatch
+            - other
+        comment:
+          type: string
+          maxLength: 500
+      required:
+        - reason
+
+    FraudReportSubmitResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        total:
+          type: integer
+      required:
+        - success
+        - total
 
     ForecastDay:
       type: object

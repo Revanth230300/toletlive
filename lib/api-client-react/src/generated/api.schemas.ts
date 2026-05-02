@@ -276,6 +276,37 @@ export interface Verification {
   createdAt: string;
 }
 
+export type FraudReportSummaryBreakdown = { [key: string]: number };
+
+export interface FraudReportSummary {
+  total: number;
+  breakdown: FraudReportSummaryBreakdown;
+}
+
+export type CreateFraudReportBodyReason =
+  (typeof CreateFraudReportBodyReason)[keyof typeof CreateFraudReportBodyReason];
+
+export const CreateFraudReportBodyReason = {
+  fake_photos: "fake_photos",
+  property_unavailable: "property_unavailable",
+  bait_and_switch: "bait_and_switch",
+  wrong_location: "wrong_location",
+  fake_contact: "fake_contact",
+  price_mismatch: "price_mismatch",
+  other: "other",
+} as const;
+
+export interface CreateFraudReportBody {
+  reason: CreateFraudReportBodyReason;
+  /** @maxLength 500 */
+  comment?: string;
+}
+
+export interface FraudReportSubmitResult {
+  success: boolean;
+  total: number;
+}
+
 export type ForecastDayVisitScore =
   (typeof ForecastDayVisitScore)[keyof typeof ForecastDayVisitScore];
 

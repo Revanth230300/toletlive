@@ -52,6 +52,7 @@ import { InstaVerify } from "@/components/insta-verify";
 import { WalkTimeCalculator } from "@/components/walk-time-calculator";
 import { PropertyWeatherWidget } from "@/components/property-weather";
 import { PropertyForecastWidget } from "@/components/property-forecast";
+import { FraudWarningBanner, FraudReportSection } from "@/components/fraud-report";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -262,6 +263,10 @@ export default function PropertyDetail() {
                   <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-foreground">
                     {property.title}
                   </h1>
+                  {/* ── Fraud warning (if reported) ── */}
+                  <div className="mt-3">
+                    <FraudWarningBanner propertyId={property.id} />
+                  </div>
                   <div className="flex items-center gap-1.5 text-muted-foreground mt-2">
                     <MapPin className="h-4 w-4 shrink-0 text-primary" />
                     <span className="text-sm">{property.locality}, {property.city}</span>
@@ -575,6 +580,11 @@ function ContactOwnerCard({
 
         {/* Phone */}
         {property.contactPhone && <PhoneReveal phone={property.contactPhone} />}
+
+        {/* ── Fraud report ── */}
+        <div className="pt-1 border-t">
+          <FraudReportSection propertyId={property.id} />
+        </div>
 
         {/* Enquiry */}
         <div className="space-y-3 pt-1 border-t">

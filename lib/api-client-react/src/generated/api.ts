@@ -22,12 +22,15 @@ import type {
   CancelSubscription200,
   City,
   CreateEnquiryBody,
+  CreateFraudReportBody,
   CreatePropertyBody,
   CreateVerificationBody,
   CreateWalkReportBody,
   DeleteProperty200,
   Developer,
   Enquiry,
+  FraudReportSubmitResult,
+  FraudReportSummary,
   GetPriceTrendsParams,
   GetPropertyEnquiries200,
   HealthStatus,
@@ -1393,6 +1396,182 @@ export const useToggleShortlist = <
   TContext
 > => {
   return useMutation(getToggleShortlistMutationOptions(options));
+};
+
+/**
+ * @summary Get fraud report summary for a property
+ */
+export const getGetPropertyFraudSummaryUrl = (id: number) => {
+  return `/api/properties/${id}/fraud-reports/summary`;
+};
+
+export const getPropertyFraudSummary = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FraudReportSummary> => {
+  return customFetch<FraudReportSummary>(getGetPropertyFraudSummaryUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPropertyFraudSummaryQueryKey = (id: number) => {
+  return [`/api/properties/${id}/fraud-reports/summary`] as const;
+};
+
+export const getGetPropertyFraudSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPropertyFraudSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyFraudSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPropertyFraudSummaryQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPropertyFraudSummary>>
+  > = ({ signal }) =>
+    getPropertyFraudSummary(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPropertyFraudSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyFraudSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyFraudSummary>>
+>;
+export type GetPropertyFraudSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get fraud report summary for a property
+ */
+
+export function useGetPropertyFraudSummary<
+  TData = Awaited<ReturnType<typeof getPropertyFraudSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyFraudSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyFraudSummaryQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Report a fraudulent listing
+ */
+export const getCreateFraudReportUrl = (id: number) => {
+  return `/api/properties/${id}/fraud-reports`;
+};
+
+export const createFraudReport = async (
+  id: number,
+  createFraudReportBody: CreateFraudReportBody,
+  options?: RequestInit,
+): Promise<FraudReportSubmitResult> => {
+  return customFetch<FraudReportSubmitResult>(getCreateFraudReportUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createFraudReportBody),
+  });
+};
+
+export const getCreateFraudReportMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFraudReport>>,
+    TError,
+    { id: number; data: BodyType<CreateFraudReportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFraudReport>>,
+  TError,
+  { id: number; data: BodyType<CreateFraudReportBody> },
+  TContext
+> => {
+  const mutationKey = ["createFraudReport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFraudReport>>,
+    { id: number; data: BodyType<CreateFraudReportBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createFraudReport(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFraudReportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFraudReport>>
+>;
+export type CreateFraudReportMutationBody = BodyType<CreateFraudReportBody>;
+export type CreateFraudReportMutationError = ErrorType<void>;
+
+/**
+ * @summary Report a fraudulent listing
+ */
+export const useCreateFraudReport = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFraudReport>>,
+    TError,
+    { id: number; data: BodyType<CreateFraudReportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFraudReport>>,
+  TError,
+  { id: number; data: BodyType<CreateFraudReportBody> },
+  TContext
+> => {
+  return useMutation(getCreateFraudReportMutationOptions(options));
 };
 
 /**
