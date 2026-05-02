@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, ClerkLoading, ClerkLoaded, Show, useClerk } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -18,15 +18,7 @@ const queryClient = new QueryClient();
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string;
 
-function getClerkJSUrl(publishableKey: string): string {
-  try {
-    const base64Part = publishableKey.split("_").slice(2).join("_");
-    const fapi = atob(base64Part.replace(/-/g, "+").replace(/_/g, "/")).replace(/\$+$/, "");
-    return `https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`;
-  } catch {
-    return "";
-  }
-}
+const clerkJSUrl = `${window.location.origin}${import.meta.env.BASE_URL}clerk.browser.js`;
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -86,14 +78,52 @@ const clerkAppearance = {
   },
 };
 
+function AuthCardSkeleton() {
+  return (
+    <div className="w-[440px] max-w-full bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden animate-pulse">
+      <div className="px-8 pt-8 pb-6 space-y-5">
+        <div className="flex justify-center mb-2">
+          <div className="h-10 w-32 bg-slate-200 rounded-lg" />
+        </div>
+        <div className="space-y-1 text-center">
+          <div className="h-6 w-56 bg-slate-200 rounded mx-auto" />
+          <div className="h-4 w-72 bg-slate-100 rounded mx-auto" />
+        </div>
+        <div className="space-y-2 pt-2">
+          <div className="h-10 bg-slate-100 rounded-lg w-full" />
+          <div className="h-10 bg-slate-100 rounded-lg w-full" />
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-px bg-slate-200" />
+          <div className="h-4 w-6 bg-slate-100 rounded" />
+          <div className="flex-1 h-px bg-slate-200" />
+        </div>
+        <div className="space-y-2">
+          <div className="h-10 bg-slate-100 rounded-lg w-full" />
+          <div className="h-10 bg-slate-100 rounded-lg w-full" />
+        </div>
+        <div className="h-11 bg-blue-100 rounded-lg w-full" />
+      </div>
+      <div className="bg-slate-50/50 px-8 py-4 flex justify-center">
+        <div className="h-4 w-48 bg-slate-100 rounded" />
+      </div>
+    </div>
+  );
+}
+
 function SignInPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-4">
-      <SignIn
-        routing="path"
-        path={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up`}
-      />
+      <ClerkLoading>
+        <AuthCardSkeleton />
+      </ClerkLoading>
+      <ClerkLoaded>
+        <SignIn
+          routing="path"
+          path={`${basePath}/sign-in`}
+          signUpUrl={`${basePath}/sign-up`}
+        />
+      </ClerkLoaded>
     </div>
   );
 }
@@ -101,11 +131,16 @@ function SignInPage() {
 function SignUpPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-4">
-      <SignUp
-        routing="path"
-        path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in`}
-      />
+      <ClerkLoading>
+        <AuthCardSkeleton />
+      </ClerkLoading>
+      <ClerkLoaded>
+        <SignUp
+          routing="path"
+          path={`${basePath}/sign-up`}
+          signInUrl={`${basePath}/sign-in`}
+        />
+      </ClerkLoaded>
     </div>
   );
 }
@@ -156,7 +191,8 @@ function ClerkProviderWithRoutes() {
     <ClerkProvider
       publishableKey={clerkPubKey!}
       proxyUrl={clerkProxyUrl}
-      clerkJSUrl={getClerkJSUrl(clerkPubKey)}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      {...({ __internal_clerkJSUrl: clerkJSUrl } as any)}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}

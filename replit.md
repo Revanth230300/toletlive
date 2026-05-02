@@ -65,7 +65,8 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - **ClerkProvider**: wraps the app in `App.tsx` with `shadcn` theme, HomeVista branding, blue color variables
 - **Routes**: `/sign-in/*?` and `/sign-up/*?` — custom branded sign-in/sign-up pages
 - **Navbar**: shows user avatar + dropdown (My Listings, Saved Properties, Sign Out) when signed in; "Sign In" button when signed out
-- **Dev fix**: `clerkJSUrl` is computed from the publishable key to force loading from the actual Clerk FAPI (`vocal-tiger-60.clerk.accounts.dev`) instead of the satellite domain auto-detected from the Replit preview hostname
+- **Dev fix**: `clerk.browser.js` (v6.7.9) is copied to `public/` and served locally to avoid CDN blocks. It is passed via `__internal_clerkJSUrl` prop (the correct internal prop that `@clerk/react` reads — `clerkJSUrl` is silently ignored). The Clerk FAPI (`vocal-tiger-60.clerk.accounts.dev`) takes ~1.2s to respond from the Replit environment.
+- **Loading state**: `ClerkLoading`/`ClerkLoaded` wrappers show an animated skeleton card on `/sign-in` and `/sign-up` while Clerk initializes, so the page never appears blank.
 - **Logo**: `artifacts/homevista/public/logo.svg` — branded SVG used in Clerk sign-in/sign-up cards
 
 ## Brand
