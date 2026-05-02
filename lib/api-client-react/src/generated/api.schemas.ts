@@ -276,6 +276,34 @@ export interface Verification {
   createdAt: string;
 }
 
+export type ForecastDayVisitScore =
+  (typeof ForecastDayVisitScore)[keyof typeof ForecastDayVisitScore];
+
+export const ForecastDayVisitScore = {
+  great: "great",
+  ok: "ok",
+  poor: "poor",
+} as const;
+
+export interface ForecastDay {
+  date: string;
+  dayName: string;
+  tempMax: number;
+  tempMin: number;
+  precipitationMm: number;
+  precipitationProbability: number;
+  windspeedMax: number;
+  weatherCode: number;
+  description: string;
+  emoji: string;
+  visitScore: ForecastDayVisitScore;
+}
+
+export interface PropertyForecast {
+  timezone: string;
+  days: ForecastDay[];
+}
+
 export type PropertyWeatherWalkComfortScore =
   (typeof PropertyWeatherWalkComfortScore)[keyof typeof PropertyWeatherWalkComfortScore];
 

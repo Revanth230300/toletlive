@@ -434,6 +434,32 @@ export const ToggleShortlistResponse = zod.object({
 });
 
 /**
+ * @summary Get 7-day weather forecast near a property
+ */
+export const GetPropertyForecastParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPropertyForecastResponse = zod.object({
+  timezone: zod.string(),
+  days: zod.array(
+    zod.object({
+      date: zod.string(),
+      dayName: zod.string(),
+      tempMax: zod.number(),
+      tempMin: zod.number(),
+      precipitationMm: zod.number(),
+      precipitationProbability: zod.number(),
+      windspeedMax: zod.number(),
+      weatherCode: zod.number(),
+      description: zod.string(),
+      emoji: zod.string(),
+      visitScore: zod.enum(["great", "ok", "poor"]),
+    }),
+  ),
+});
+
+/**
  * @summary Get live hyperlocal weather near a property
  */
 export const GetPropertyWeatherParams = zod.object({

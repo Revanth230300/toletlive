@@ -12,6 +12,7 @@ import verificationRouter from "./verification";
 import shortlistRouter from "./shortlist";
 import walkReportsRouter from "./walkReports";
 import weatherRouter from "./weather";
+import forecastRouter from "./forecast";
 
 const router: IRouter = Router();
 
@@ -21,6 +22,7 @@ router.use(verificationRouter);
 router.use(shortlistRouter);
 router.use(walkReportsRouter);
 router.use(weatherRouter);
+router.use(forecastRouter);
 router.use(citiesRouter);
 router.use(projectsRouter);
 router.use(developersRouter);

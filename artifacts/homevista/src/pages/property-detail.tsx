@@ -51,6 +51,7 @@ import { PropertyMap, NearbyPlaces, useNearbyPlaces } from "@/components/propert
 import { InstaVerify } from "@/components/insta-verify";
 import { WalkTimeCalculator } from "@/components/walk-time-calculator";
 import { PropertyWeatherWidget } from "@/components/property-weather";
+import { PropertyForecastWidget } from "@/components/property-forecast";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -395,10 +396,19 @@ export default function PropertyDetail() {
               />
             </div>
 
-            {/* ── Live Weather ── */}
-            <div>
-              <h2 className="text-xl font-bold mb-4">Live Weather Near Property</h2>
-              <PropertyWeatherWidget propertyId={property.id} />
+            {/* ── Live Weather + 7-day Forecast ── */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold mb-4">Live Weather Near Property</h2>
+                <PropertyWeatherWidget propertyId={property.id} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  7-Day Forecast
+                  <span className="text-sm font-normal text-muted-foreground">— best days to visit</span>
+                </h2>
+                <PropertyForecastWidget propertyId={property.id} />
+              </div>
             </div>
 
             {/* ── Nearby Places ── */}

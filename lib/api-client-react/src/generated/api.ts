@@ -36,6 +36,7 @@ import type {
   PriceTrend,
   Project,
   Property,
+  PropertyForecast,
   PropertyList,
   PropertySummary,
   PropertyWeather,
@@ -1393,6 +1394,93 @@ export const useToggleShortlist = <
 > => {
   return useMutation(getToggleShortlistMutationOptions(options));
 };
+
+/**
+ * @summary Get 7-day weather forecast near a property
+ */
+export const getGetPropertyForecastUrl = (id: number) => {
+  return `/api/properties/${id}/forecast`;
+};
+
+export const getPropertyForecast = async (
+  id: number,
+  options?: RequestInit,
+): Promise<PropertyForecast> => {
+  return customFetch<PropertyForecast>(getGetPropertyForecastUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPropertyForecastQueryKey = (id: number) => {
+  return [`/api/properties/${id}/forecast`] as const;
+};
+
+export const getGetPropertyForecastQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPropertyForecast>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyForecast>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPropertyForecastQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPropertyForecast>>
+  > = ({ signal }) => getPropertyForecast(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPropertyForecast>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPropertyForecastQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyForecast>>
+>;
+export type GetPropertyForecastQueryError = ErrorType<void>;
+
+/**
+ * @summary Get 7-day weather forecast near a property
+ */
+
+export function useGetPropertyForecast<
+  TData = Awaited<ReturnType<typeof getPropertyForecast>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPropertyForecast>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPropertyForecastQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get live hyperlocal weather near a property

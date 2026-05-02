@@ -416,6 +416,29 @@ paths:
         "401":
           description: Unauthorized
 
+  /properties/{id}/forecast:
+    get:
+      operationId: getPropertyForecast
+      tags: [properties]
+      summary: Get 7-day weather forecast near a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 7-day daily forecast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyForecast"
+        "404":
+          description: Property not found or no coordinates
+        "503":
+          description: Forecast service unavailable
+
   /properties/{id}/weather:
     get:
       operationId: getPropertyWeather
@@ -1205,6 +1228,58 @@ components:
         - score
         - status
         - createdAt
+
+    ForecastDay:
+      type: object
+      properties:
+        date:
+          type: string
+        dayName:
+          type: string
+        tempMax:
+          type: number
+        tempMin:
+          type: number
+        precipitationMm:
+          type: number
+        precipitationProbability:
+          type: integer
+        windspeedMax:
+          type: number
+        weatherCode:
+          type: integer
+        description:
+          type: string
+        emoji:
+          type: string
+        visitScore:
+          type: string
+          enum: [great, ok, poor]
+      required:
+        - date
+        - dayName
+        - tempMax
+        - tempMin
+        - precipitationMm
+        - precipitationProbability
+        - windspeedMax
+        - weatherCode
+        - description
+        - emoji
+        - visitScore
+
+    PropertyForecast:
+      type: object
+      properties:
+        timezone:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForecastDay"
+      required:
+        - timezone
+        - days
 
     PropertyWeather:
       type: object
