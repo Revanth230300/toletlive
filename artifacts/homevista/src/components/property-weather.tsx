@@ -124,7 +124,9 @@ export function PropertyWeatherWidget({ propertyId }: { propertyId: number }) {
           </div>
           <div>
             <p className="font-bold text-foreground leading-tight">{data.description}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Live · updated {fetchedTime}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Live · updated {fetchedTime} · Powered by <span className="font-semibold">WeatherUnion</span>
+            </p>
           </div>
         </div>
         <button
@@ -196,8 +198,7 @@ export function PropertyWeatherWidget({ propertyId }: { propertyId: number }) {
       {/* Data source */}
       <div className="px-5 py-2 border-t border-border/30 bg-muted/10">
         <p className="text-[10px] text-muted-foreground">
-          {data.deviceType === 1 ? "Automated weather station" : "Community sensor"} ·{" "}
-          Powered by <span className="font-semibold">WeatherUnion</span> by Zomato · ~96% accuracy
+          {data.deviceType === 1 ? "Automated weather station" : "Community sensor"} · ~96% accuracy
         </p>
       </div>
     </div>
