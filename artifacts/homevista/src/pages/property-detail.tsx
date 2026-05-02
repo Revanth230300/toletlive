@@ -47,6 +47,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
+import { PropertyMap, NearbyPlaces } from "@/components/property-map";
 
 /* ── amenity icon map ── */
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -150,6 +151,7 @@ export default function PropertyDetail() {
   const [enquiryMessage, setEnquiryMessage] = useState("");
   const [enquiryState, setEnquiryState] = useState<EnquiryFormState>("idle");
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const calculateEMI = () => {
     const principal = property?.price ? property.price * 0.8 : 5000000;
