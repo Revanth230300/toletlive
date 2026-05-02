@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Building2, User, Menu, Moon, Sun, Plus, LogOut, Heart } from "lucide-react";
+import { Building2, User, Menu, Moon, Sun, Plus, LogOut, Heart, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -115,8 +115,8 @@ export function Navbar() {
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/post-property" className="cursor-pointer">
-                      <Plus className="mr-2 h-4 w-4" />
+                    <Link href="/my-listings" className="cursor-pointer">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
                       My Listings
                     </Link>
                   </DropdownMenuItem>
@@ -185,6 +185,11 @@ export function Navbar() {
                   <Link href="/post-property" className="text-lg font-medium text-primary">
                     Post Property (Free)
                   </Link>
+                  <Show when="signed-in">
+                    <Link href="/my-listings" className="text-lg font-medium">
+                      My Listings
+                    </Link>
+                  </Show>
 
                   <Show when="signed-out">
                     <Link href="/sign-in" className="text-lg font-medium text-primary">

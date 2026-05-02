@@ -27,6 +27,8 @@ export const propertiesTable = pgTable("properties", {
   latitude: real("latitude"),
   longitude: real("longitude"),
   postedAt: timestamp("posted_at").notNull().defaultNow(),
+  postedBy: text("posted_by"),
+  viewCount: integer("view_count").notNull().default(0),
 });
 
 export const insertPropertySchema = createInsertSchema(propertiesTable).omit({ id: true, postedAt: true });

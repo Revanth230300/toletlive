@@ -59,6 +59,8 @@ export const ListPropertiesResponse = zod.object({
       contactPhone: zod.string().optional(),
       latitude: zod.number().optional(),
       longitude: zod.number().optional(),
+      postedBy: zod.string().optional(),
+      viewCount: zod.number(),
     }),
   ),
   total: zod.number(),
@@ -86,6 +88,43 @@ export const CreatePropertyBody = zod.object({
   contactName: zod.string(),
   contactPhone: zod.string(),
   images: zod.array(zod.string()).optional(),
+});
+
+/**
+ * @summary Get all properties posted by the authenticated user
+ */
+export const GetMyListingsResponse = zod.object({
+  properties: zod.array(
+    zod.object({
+      id: zod.number(),
+      title: zod.string(),
+      description: zod.string().optional(),
+      price: zod.number(),
+      pricePerSqft: zod.number().optional(),
+      bhk: zod.string(),
+      area: zod.number(),
+      city: zod.string(),
+      locality: zod.string(),
+      address: zod.string().optional(),
+      propertyType: zod.string(),
+      images: zod.array(zod.string()),
+      amenities: zod.array(zod.string()),
+      verified: zod.boolean(),
+      forRent: zod.boolean(),
+      furnishing: zod.string().optional(),
+      floor: zod.number().optional(),
+      totalFloors: zod.number().optional(),
+      facing: zod.string().optional(),
+      postedAt: zod.string(),
+      contactName: zod.string().optional(),
+      contactPhone: zod.string().optional(),
+      latitude: zod.number().optional(),
+      longitude: zod.number().optional(),
+      postedBy: zod.string().optional(),
+      viewCount: zod.number(),
+    }),
+  ),
+  total: zod.number(),
 });
 
 /**
@@ -132,6 +171,8 @@ export const GetPropertyResponse = zod.object({
   contactPhone: zod.string().optional(),
   latitude: zod.number().optional(),
   longitude: zod.number().optional(),
+  postedBy: zod.string().optional(),
+  viewCount: zod.number(),
 });
 
 /**

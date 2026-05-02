@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getAuth } from "@clerk/express";
 import { db } from "@workspace/db";
 import { propertiesTable } from "@workspace/db";
 import { ListPropertiesQueryParams, CreatePropertyBody, GetPropertyParams } from "@workspace/api-zod";
@@ -19,6 +20,23 @@ router.get("/properties/summary", async (req, res) => {
     return res.json({ totalProperties, totalForSale, totalForRent, verifiedCount, citiesCount, avgPrice });
   } catch (err) {
     req.log.error({ err }, "Failed to get property summary");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/properties/mine", async (req, res) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const properties = await db
+      .select()
+      .from(propertiesTable)
+      .where(eq(propertiesTable.postedBy, userId));
+    return res.json({ properties, total: properties.length });
+  } catch (err) {
+    req.log.error({ err }, "Failed to get my listings");
     return res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -65,7 +83,12 @@ router.get("/properties/:id", async (req, res) => {
     if (!property) {
       return res.status(404).json({ error: "Property not found" });
     }
-    return res.json(property);
+    // Increment view count asynchronously
+    db.update(propertiesTable)
+      .set({ viewCount: sql`${propertiesTable.viewCount} + 1` })
+      .where(eq(propertiesTable.id, parsed.data.id))
+      .catch(() => {});
+    return res.json({ ...property, viewCount: property.viewCount + 1 });
   } catch (err) {
     req.log.error({ err }, "Failed to get property");
     return res.status(500).json({ error: "Internal server error" });
@@ -74,6 +97,7 @@ router.get("/properties/:id", async (req, res) => {
 
 router.post("/properties", async (req, res) => {
   try {
+    const { userId } = getAuth(req);
     const parsed = CreatePropertyBody.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid request body", details: parsed.error });
@@ -97,6 +121,7 @@ router.post("/properties", async (req, res) => {
       images: data.images ?? [],
       verified: false,
       pricePerSqft: data.price / data.area,
+      postedBy: userId ?? null,
     }).returning();
     return res.status(201).json(property);
   } catch (err) {

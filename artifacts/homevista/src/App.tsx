@@ -12,7 +12,9 @@ import Home from "@/pages/home";
 import Properties from "@/pages/properties";
 import PropertyDetail from "@/pages/property-detail";
 import PostProperty from "@/pages/post-property";
+import MyListings from "@/pages/my-listings";
 import NotFound from "@/pages/not-found";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 
 const queryClient = new QueryClient();
 
@@ -169,10 +171,12 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
 
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
+  const { getToken } = useAuth();
   const qc = useQueryClient();
   const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
+    setAuthTokenGetter(null);
     const unsubscribe = addListener(({ user }) => {
       const userId = user?.id ?? null;
       if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
@@ -182,6 +186,11 @@ function ClerkQueryClientCacheInvalidator() {
     });
     return unsubscribe;
   }, [addListener, qc]);
+
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+    return () => setAuthTokenGetter(null);
+  }, [getToken]);
 
   return null;
 }
@@ -197,6 +206,9 @@ function Router() {
           <Route path="/properties/:id" component={PropertyDetail} />
           <Route path="/post-property">
             {() => <ProtectedRoute component={PostProperty} />}
+          </Route>
+          <Route path="/my-listings">
+            {() => <ProtectedRoute component={MyListings} />}
           </Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />

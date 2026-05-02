@@ -34,6 +34,13 @@ export interface Property {
   contactPhone?: string;
   latitude?: number;
   longitude?: number;
+  postedBy?: string;
+  viewCount: number;
+}
+
+export interface MyListingsResponse {
+  properties: Property[];
+  total: number;
 }
 
 export interface PropertyList {
