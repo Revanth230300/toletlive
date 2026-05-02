@@ -1,9 +1,9 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Building2, CheckCircle2, ChevronRight, Home, Upload, MapPin, IndianRupee, Phone, User, X, ImageIcon, Loader2 } from "lucide-react";
+import { Building2, CheckCircle2, ChevronRight, Home, Upload, MapPin, IndianRupee, Phone, User, X, ImageIcon, Loader2, Save, Trash2 } from "lucide-react";
 import { useCreateProperty } from "@workspace/api-client-react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+
+const DRAFT_KEY = "homevista-post-property-draft";
+
+interface DraftData {
+  step: number;
+  values: Partial<FormValues>;
+  savedImages: Array<{ id: string; name: string; objectPath: string }>;
+  savedAt: number;
+}
 
 const CITIES = ["Bengaluru", "Mumbai", "Pune", "Hyderabad", "Chennai", "Delhi NCR", "Kolkata", "Ahmedabad"];
 const PROPERTY_TYPES = ["Flat/Apartment", "Villa", "Independent House", "Plot", "Builder Floor", "Studio Apartment", "Penthouse"];
@@ -81,6 +90,10 @@ export default function PostProperty() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [draftRestoredAt, setDraftRestoredAt] = useState<number | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const processFiles = useCallback(async (files: FileList | File[]) => {
     const validFiles = Array.from(files).filter((f) => {
       if (!f.type.startsWith("image/")) {
@@ -133,9 +146,19 @@ export default function PostProperty() {
     setImages((prev) => prev.filter((img) => img.id !== id));
   };
 
+  const loadedDraft = (() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw) as DraftData;
+    } catch {
+      return null;
+    }
+  })();
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: loadedDraft?.values ?? {
       title: "",
       description: "",
       price: 0,
@@ -152,6 +175,72 @@ export default function PostProperty() {
       contactPhone: "",
     },
   });
+
+  useEffect(() => {
+    if (loadedDraft) {
+      if (loadedDraft.step) setStep(loadedDraft.step);
+      if (loadedDraft.savedImages?.length) {
+        setImages(
+          loadedDraft.savedImages.map((img) => ({
+            ...img,
+            previewUrl: `/api/storage${img.objectPath}`,
+            uploading: false,
+            error: null,
+          }))
+        );
+      }
+      setDraftRestoredAt(loadedDraft.savedAt);
+    }
+  }, []);
+
+  const saveDraft = useCallback(() => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      const values = form.getValues();
+      const savedImages = images
+        .filter((img) => img.objectPath && !img.error)
+        .map(({ id, name, objectPath }) => ({ id, name, objectPath: objectPath! }));
+      const draft: DraftData = { step, values, savedImages, savedAt: Date.now() };
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        setLastSavedAt(Date.now());
+      } catch {}
+    }, 600);
+  }, [form, images, step]);
+
+  useEffect(() => {
+    const sub = form.watch(() => saveDraft());
+    return () => sub.unsubscribe();
+  }, [form, saveDraft]);
+
+  useEffect(() => {
+    saveDraft();
+  }, [step, images, saveDraft]);
+
+  const clearDraft = () => {
+    localStorage.removeItem(DRAFT_KEY);
+    setDraftRestoredAt(null);
+    setLastSavedAt(null);
+    form.reset({
+      title: "",
+      description: "",
+      price: 0,
+      bhk: "",
+      area: 0,
+      city: "",
+      locality: "",
+      address: "",
+      propertyType: "",
+      amenities: [],
+      forRent: false,
+      furnishing: "Unfurnished",
+      contactName: "",
+      contactPhone: "",
+    });
+    setImages([]);
+    setStep(1);
+    toast({ title: "Draft cleared", description: "All saved progress has been removed." });
+  };
 
   const nextStep = async () => {
     let fieldsToValidate: any[] = [];
@@ -177,6 +266,7 @@ export default function PostProperty() {
       { data: { ...data, images: uploadedPaths } },
       {
         onSuccess: (response) => {
+          localStorage.removeItem(DRAFT_KEY);
           toast({
             title: "Property Posted Successfully",
             description: "Your property has been listed.",
@@ -199,10 +289,47 @@ export default function PostProperty() {
       <div className="max-w-3xl mx-auto">
         
         {/* Header */}
-        <div className="mb-8 text-center">
+        <div className="mb-6 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-foreground mb-2">Post Property for Free</h1>
           <p className="text-muted-foreground">Sell or Rent your property in simple steps</p>
         </div>
+
+        {/* Draft banner */}
+        {draftRestoredAt && (
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40 px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
+              <Save className="h-4 w-4 shrink-0" />
+              <span>
+                Draft restored from{" "}
+                <span className="font-medium">
+                  {new Date(draftRestoredAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+                {" "}— your progress was saved.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="flex items-center gap-1.5 shrink-0 text-blue-600 dark:text-blue-400 hover:text-red-600 dark:hover:text-red-400 font-medium transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear
+            </button>
+          </div>
+        )}
+
+        {/* Auto-save indicator */}
+        {!draftRestoredAt && lastSavedAt && (
+          <div className="mb-4 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
+            <Save className="h-3.5 w-3.5" />
+            Draft auto-saved
+          </div>
+        )}
 
         {/* Progress Bar */}
         <div className="mb-8">
