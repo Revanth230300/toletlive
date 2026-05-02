@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import {
   ShieldCheck, Eye, Users, TrendingUp, MapPin, Star,
   AlertTriangle, Home, Search, Phone, ArrowRight, Building2,
-  Clock, Camera, MousePointerClick, Footprints,
+  Clock, Camera, MousePointerClick, Footprints, Cpu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -98,13 +98,9 @@ const SOLUTIONS = [
   },
 ];
 
-const TEAM = [
+const FOUNDERS = [
   { name: "Revanth Kumar Masalati", role: "Co-Founder & CEO", city: "Anantapur", initial: "R" },
   { name: "Vijayakumar Reddy Jadapula", role: "Co-Founder & CPO", city: "Anantapur", initial: "V" },
-  { name: "Rohan Iyer", role: "Head of Engineering", city: "Hyderabad", initial: "R" },
-  { name: "Sneha Gupta", role: "Head of Trust & Safety", city: "Delhi NCR", initial: "S" },
-  { name: "Vikram Rao", role: "Head of Growth", city: "Chennai", initial: "V" },
-  { name: "Neha Sharma", role: "Head of Design", city: "Pune", initial: "N" },
 ];
 
 export default function About() {
@@ -279,22 +275,22 @@ export default function About() {
         <div className="container px-4 md:px-6 max-w-3xl mx-auto text-center">
           <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-3 block">Our Story</span>
           <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ letterSpacing: "-0.02em" }}>
-            Born out of frustration, built with purpose
+            Two people from Anantapur. One very unfair market.
           </h2>
           <div className="space-y-4 text-muted-foreground leading-relaxed text-left">
             <p>
-              In 2022, our founders spent three months trying to find a 2BHK in Bengaluru. They visited over 40 properties —
-              most of which looked nothing like the listed photos. Two were already occupied. One didn't exist at the address given.
-              They paid ₹28,000 in broker fees and still moved into a place they hadn't seen in daylight.
+              Revanth and Vijayakumar grew up watching people around them get burned by India's broken rental market —
+              fake listings, broker runaround, leases signed without ever seeing the property in daylight.
+              When they moved cities for work, they experienced it firsthand.
             </p>
             <p>
-              They quit their jobs and started tolet.live with one goal: build the property portal they wished had existed.
-              A platform where every photo is GPS-verified, every listing is community-monitored, and renters get full context —
-              weather, walk times, nearby amenities — before they ever pick up the phone.
+              In 2024 they decided to build the platform they wished had existed. Just the two of them — from Anantapur —
+              with AI doing the heavy lifting on engineering, design, data, and scale. No VC funding. No large team.
+              Just a clear problem, a sharp solution, and the conviction that two focused people with the right tools
+              can build something that works for millions.
             </p>
             <p>
-              Today we serve tenants, homeowners, and landlords across 100+ Indian cities. We're backed by the belief that
-              real estate can be honest — and that technology, transparency, and community accountability can make it so.
+              tolet.live is what happens when you refuse to accept a broken status quo and have the technology to do something about it.
             </p>
           </div>
         </div>
@@ -302,30 +298,55 @@ export default function About() {
 
       {/* ── Team ── */}
       <section className="py-16 md:py-20 bg-muted/30">
-        <div className="container px-4 md:px-6 max-w-5xl mx-auto">
-          <div className="text-center mb-12">
+        <div className="container px-4 md:px-6 max-w-4xl mx-auto">
+          <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-3 block">The Team</span>
             <h2 className="text-3xl md:text-4xl font-bold" style={{ letterSpacing: "-0.02em" }}>
-              People behind the mission
+              Two founders. AI as the co-pilot.
             </h2>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
+              No large team. No office politics. Just two people from Andhra Pradesh who decided to fix
+              India's rental market — and used AI to punch far above their weight.
+            </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-            {TEAM.map(({ name, role, city, initial }) => (
-              <div key={name} className="flex flex-col items-center text-center p-5 rounded-2xl border border-border/60 bg-white dark:bg-card hover:shadow-md transition-shadow">
+
+          <div className="grid sm:grid-cols-2 gap-6 mb-8">
+            {FOUNDERS.map(({ name, role, city, initial }) => (
+              <div key={name} className="flex items-center gap-5 p-6 rounded-2xl border border-border/60 bg-white dark:bg-card shadow-sm">
                 <div
-                  className="h-16 w-16 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-3"
+                  className="shrink-0 h-20 w-20 rounded-2xl flex items-center justify-center text-white text-3xl font-bold"
                   style={{ background: "linear-gradient(135deg, #00754A, #1E3932)" }}
                 >
                   {initial}
                 </div>
-                <p className="font-bold text-sm text-foreground">{name}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{role}</p>
-                <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3 text-primary" />
-                  {city}
+                <div>
+                  <p className="font-bold text-lg text-foreground leading-tight">{name}</p>
+                  <p className="text-sm font-medium text-primary mt-0.5">{role}</p>
+                  <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
+                    <MapPin className="h-3 w-3 text-primary" />
+                    {city}, Andhra Pradesh
+                  </div>
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* AI co-pilot card */}
+          <div className="flex items-center gap-5 p-6 rounded-2xl border border-border/60 bg-white dark:bg-card shadow-sm"
+            style={{ borderColor: "#d1fae5" }}>
+            <div
+              className="shrink-0 h-20 w-20 rounded-2xl flex items-center justify-center"
+              style={{ background: "linear-gradient(135deg, #ecfdf5, #d1fae5)" }}
+            >
+              <Cpu className="h-9 w-9 text-emerald-600" />
+            </div>
+            <div>
+              <p className="font-bold text-lg text-foreground leading-tight">AI Co-Pilot</p>
+              <p className="text-sm font-medium text-emerald-600 mt-0.5">Engineering · Design · Data · Scale</p>
+              <p className="text-xs text-muted-foreground mt-2 leading-relaxed max-w-sm">
+                Every feature on this platform — from InstaVerify™ to the 7-day forecast to Commute Reality™ — was built with AI as a full creative and engineering partner.
+              </p>
+            </div>
           </div>
         </div>
       </section>
