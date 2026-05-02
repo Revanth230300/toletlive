@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatIndianCurrency } from "@/lib/format";
 
 const CITIES = ["Bengaluru", "Mumbai", "Pune", "Hyderabad", "Chennai", "Delhi NCR", "Kolkata", "Ahmedabad"];
-const PROPERTY_TYPES = ["Flat/Apartment", "Villa", "Independent House", "Plot", "Builder Floor", "Studio Apartment", "Penthouse"];
+const PROPERTY_TYPES = ["Flat/Apartment", "Villa", "Independent House", "Plot", "Builder Floor", "Studio Apartment", "Penthouse", "PG"];
 const BHK_OPTIONS = ["1 BHK", "2 BHK", "3 BHK", "4 BHK", "4+ BHK"];
 
 export default function Properties() {
@@ -26,11 +26,12 @@ export default function Properties() {
   // Parse initial filters from URL
   const initialForRent = searchParams.get("forRent") === "true";
   const initialCity = searchParams.get("city") || "";
-  
+  const initialType = searchParams.get("type") || "";
+
   const [filters, setFilters] = useState({
     forRent: initialForRent ? "true" : "false",
     city: initialCity,
-    type: "",
+    type: initialType,
     bhk: "",
     minPrice: 0,
     maxPrice: 50000000,

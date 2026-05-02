@@ -43,18 +43,27 @@ const POPULAR_CITIES = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Chenna
 export default function Home() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [forRent, setForRent] = useState(false);
+  const [tab, setTab] = useState<"buy" | "rent" | "pg">("buy");
 
   const { data: trendingProjects, isLoading: isLoadingProjects } = useListTrendingProjects();
   const { data: cities } = useListCities();
   const { data: developers } = useListFeaturedDevelopers();
-  const { data: propertiesList, isLoading: isLoadingProperties } = useListProperties({ limit: 6, forRent });
+  const { data: propertiesList, isLoading: isLoadingProperties } = useListProperties({
+    limit: 6,
+    forRent: tab === "rent" || tab === "pg",
+    type: tab === "pg" ? "PG" : undefined,
+  });
   const { data: priceTrends } = useGetPriceTrends();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    params.set("forRent", forRent ? "true" : "false");
+    if (tab === "pg") {
+      params.set("forRent", "true");
+      params.set("type", "PG");
+    } else {
+      params.set("forRent", tab === "rent" ? "true" : "false");
+    }
     if (searchQuery) params.set("city", searchQuery);
     setLocation(`/properties?${params.toString()}`);
   };
@@ -104,20 +113,20 @@ export default function Home() {
             className="w-full bg-white rounded-2xl p-5 md:p-6"
             style={{ boxShadow: "0 0 6px rgba(0,0,0,0.24), 0 8px 24px rgba(0,0,0,0.18)" }}
           >
-            {/* Buy / Rent toggle */}
+            {/* Buy / Rent / PG toggle */}
             <div className="flex gap-1 mb-4">
-              {["Buy", "Rent"].map((tab) => (
+              {(["Buy", "Rent", "PG"] as const).map((t) => (
                 <button
-                  key={tab}
-                  onClick={() => setForRent(tab === "Rent")}
+                  key={t}
+                  onClick={() => setTab(t.toLowerCase() as "buy" | "rent" | "pg")}
                   className="px-5 py-1.5 text-sm font-semibold rounded-full transition-all"
                   style={
-                    (tab === "Rent") === forRent
+                    tab === t.toLowerCase()
                       ? { backgroundColor: "#00754A", color: "#fff", border: "1px solid #00754A" }
                       : { backgroundColor: "transparent", color: "rgba(0,0,0,0.58)", border: "1px solid rgba(0,0,0,0.18)" }
                   }
                 >
-                  {tab}
+                  {t}
                 </button>
               ))}
             </div>
@@ -219,20 +228,20 @@ export default function Home() {
             </Button>
           </div>
 
-          {/* Buy / Rent toggle */}
+          {/* Buy / Rent / PG toggle */}
           <div className="flex gap-2 mb-6">
-            {["Buy", "Rent"].map((tab) => (
+            {(["Buy", "Rent", "PG"] as const).map((t) => (
               <button
-                key={tab}
-                onClick={() => setForRent(tab === "Rent")}
+                key={t}
+                onClick={() => setTab(t.toLowerCase() as "buy" | "rent" | "pg")}
                 className="px-5 py-1.5 rounded-full text-sm font-semibold border transition-all"
                 style={
-                  (tab === "Rent") === forRent
+                  tab === t.toLowerCase()
                     ? { backgroundColor: "#00754A", color: "#fff", border: "1px solid #00754A" }
                     : { backgroundColor: "transparent", color: "rgba(0,0,0,0.55)", border: "1px solid rgba(0,0,0,0.18)" }
                 }
               >
-                {tab}
+                {t}
               </button>
             ))}
           </div>
