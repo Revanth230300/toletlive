@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MissionPopup } from "@/components/mission-popup";
 import { useLocation } from "wouter";
 import {
   Search,
@@ -70,6 +71,8 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)]">
+
+      <MissionPopup />
 
       {/* ── Full-bleed hero ── */}
       <section className="relative min-h-[80vh] md:min-h-[88vh] flex flex-col items-center justify-center overflow-hidden">
