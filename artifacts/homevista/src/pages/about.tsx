@@ -342,9 +342,9 @@ export default function About() {
             </div>
             <div>
               <p className="font-bold text-lg text-foreground leading-tight">AI Co-Pilot</p>
-              <p className="text-sm font-medium text-emerald-600 mt-0.5">Engineering · Design · Data · Scale</p>
+              <p className="text-sm font-medium text-emerald-600 mt-0.5">Powered by Replit</p>
               <p className="text-xs text-muted-foreground mt-2 leading-relaxed max-w-sm">
-                Every feature on this platform — from InstaVerify™ to the 7-day forecast to Commute Reality™ — was built with AI as a full creative and engineering partner.
+                Every feature on this platform — from InstaVerify™ to the 7-day forecast to Commute Reality™ — was built with Replit's AI as a full creative and engineering partner.
               </p>
             </div>
           </div>
