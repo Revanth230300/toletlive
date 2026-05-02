@@ -276,6 +276,15 @@ export interface Verification {
   createdAt: string;
 }
 
+export interface ShortlistIds {
+  propertyIds: number[];
+}
+
+export interface ShortlistToggleResult {
+  shortlisted: boolean;
+  propertyId: number;
+}
+
 export interface AiRecommendRequest {
   city?: string;
   forRent?: boolean;

@@ -21,10 +21,10 @@ export function BottomNav() {
         </Link>
 
         <Link
-          href="/properties"
-          className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${active("/properties") && !active("/properties/") ? "text-primary" : "text-muted-foreground"}`}
+          href="/shortlist"
+          className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${active("/shortlist") ? "text-primary" : "text-muted-foreground"}`}
         >
-          <Heart className="h-5 w-5" />
+          <Heart className={`h-5 w-5 ${active("/shortlist") ? "fill-primary" : ""}`} />
           <span className="text-[10px] font-medium">Shortlist</span>
         </Link>
 

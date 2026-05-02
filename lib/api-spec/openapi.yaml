@@ -357,6 +357,65 @@ paths:
         "404":
           description: Property not found
 
+  /shortlist:
+    get:
+      operationId: getShortlist
+      tags: [shortlist]
+      summary: Get shortlisted property IDs for the current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Shortlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShortlistIds"
+        "401":
+          description: Unauthorized
+
+  /shortlist/properties:
+    get:
+      operationId: getShortlistProperties
+      tags: [shortlist]
+      summary: Get full property details for all shortlisted properties
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Shortlisted properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+        "401":
+          description: Unauthorized
+
+  /shortlist/{id}:
+    post:
+      operationId: toggleShortlist
+      tags: [shortlist]
+      summary: Toggle a property in the shortlist (add if absent, remove if present)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Toggle result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShortlistToggleResult"
+        "401":
+          description: Unauthorized
+
   /properties/{id}/verification:
     get:
       operationId: getVerification
@@ -1075,6 +1134,27 @@ components:
         - score
         - status
         - createdAt
+
+    ShortlistIds:
+      type: object
+      properties:
+        propertyIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - propertyIds
+
+    ShortlistToggleResult:
+      type: object
+      properties:
+        shortlisted:
+          type: boolean
+        propertyId:
+          type: integer
+      required:
+        - shortlisted
+        - propertyId
 
     AiRecommendRequest:
       type: object

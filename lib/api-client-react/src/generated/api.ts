@@ -39,6 +39,8 @@ import type {
   PropertySummary,
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
+  ShortlistIds,
+  ShortlistToggleResult,
   Subscription,
   UpdatePropertyBody,
   UpdatePropertyStatusBody,
@@ -1152,6 +1154,241 @@ export const useCreateVerification = <
   TContext
 > => {
   return useMutation(getCreateVerificationMutationOptions(options));
+};
+
+/**
+ * @summary Get shortlisted property IDs for the current user
+ */
+export const getGetShortlistUrl = () => {
+  return `/api/shortlist`;
+};
+
+export const getShortlist = async (
+  options?: RequestInit,
+): Promise<ShortlistIds> => {
+  return customFetch<ShortlistIds>(getGetShortlistUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetShortlistQueryKey = () => {
+  return [`/api/shortlist`] as const;
+};
+
+export const getGetShortlistQueryOptions = <
+  TData = Awaited<ReturnType<typeof getShortlist>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetShortlistQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getShortlist>>> = ({
+    signal,
+  }) => getShortlist({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetShortlistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getShortlist>>
+>;
+export type GetShortlistQueryError = ErrorType<void>;
+
+/**
+ * @summary Get shortlisted property IDs for the current user
+ */
+
+export function useGetShortlist<
+  TData = Awaited<ReturnType<typeof getShortlist>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetShortlistQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get full property details for all shortlisted properties
+ */
+export const getGetShortlistPropertiesUrl = () => {
+  return `/api/shortlist/properties`;
+};
+
+export const getShortlistProperties = async (
+  options?: RequestInit,
+): Promise<Property[]> => {
+  return customFetch<Property[]>(getGetShortlistPropertiesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetShortlistPropertiesQueryKey = () => {
+  return [`/api/shortlist/properties`] as const;
+};
+
+export const getGetShortlistPropertiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getShortlistProperties>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlistProperties>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetShortlistPropertiesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getShortlistProperties>>
+  > = ({ signal }) => getShortlistProperties({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlistProperties>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetShortlistPropertiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getShortlistProperties>>
+>;
+export type GetShortlistPropertiesQueryError = ErrorType<void>;
+
+/**
+ * @summary Get full property details for all shortlisted properties
+ */
+
+export function useGetShortlistProperties<
+  TData = Awaited<ReturnType<typeof getShortlistProperties>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShortlistProperties>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetShortlistPropertiesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Toggle a property in the shortlist (add if absent, remove if present)
+ */
+export const getToggleShortlistUrl = (id: number) => {
+  return `/api/shortlist/${id}`;
+};
+
+export const toggleShortlist = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ShortlistToggleResult> => {
+  return customFetch<ShortlistToggleResult>(getToggleShortlistUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getToggleShortlistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof toggleShortlist>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof toggleShortlist>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["toggleShortlist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof toggleShortlist>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return toggleShortlist(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ToggleShortlistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof toggleShortlist>>
+>;
+
+export type ToggleShortlistMutationError = ErrorType<void>;
+
+/**
+ * @summary Toggle a property in the shortlist (add if absent, remove if present)
+ */
+export const useToggleShortlist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof toggleShortlist>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof toggleShortlist>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getToggleShortlistMutationOptions(options));
 };
 
 /**

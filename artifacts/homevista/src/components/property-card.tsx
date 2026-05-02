@@ -1,7 +1,10 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { MapPin, ShieldCheck, Heart, Camera, BedDouble, Maximize2 } from "lucide-react";
 import { formatIndianCurrency, formatArea, getImageUrl } from "@/lib/format";
 import { Property } from "@workspace/api-client-react";
+import { useAuth } from "@clerk/react";
+import { useShortlist } from "@/context/shortlist-context";
+import { cn } from "@/lib/utils";
 
 interface PropertyCardProps {
   property: Property;
@@ -15,6 +18,21 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const imageUrl = getImageUrl(property.images[0]);
   const imageCount = property.images.length;
   const isNew = isNewListing(property.postedAt);
+
+  const { isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
+  const { isShortlisted, toggle } = useShortlist();
+  const saved = isShortlisted(property.id);
+
+  function handleHeart(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isSignedIn) {
+      setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    toggle(property.id);
+  }
 
   return (
     <Link href={`/properties/${property.id}`}>
@@ -41,10 +59,21 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
           {/* Heart button */}
           <button
-            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 dark:bg-zinc-900/80 flex items-center justify-center shadow hover:scale-110 transition-transform"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            aria-label={saved ? "Remove from shortlist" : "Save to shortlist"}
+            onClick={handleHeart}
+            className={cn(
+              "absolute top-3 right-3 h-8 w-8 rounded-full flex items-center justify-center shadow transition-all duration-150 hover:scale-110 active:scale-95",
+              saved
+                ? "bg-red-500 shadow-red-300"
+                : "bg-white/90 dark:bg-zinc-900/80",
+            )}
           >
-            <Heart className="h-4 w-4 text-muted-foreground" />
+            <Heart
+              className={cn(
+                "h-4 w-4 transition-colors",
+                saved ? "text-white fill-white" : "text-muted-foreground",
+              )}
+            />
           </button>
 
           {/* Photo count */}

@@ -379,6 +379,61 @@ export const CreateVerificationBody = zod.object({
 });
 
 /**
+ * @summary Get shortlisted property IDs for the current user
+ */
+export const GetShortlistResponse = zod.object({
+  propertyIds: zod.array(zod.number()),
+});
+
+/**
+ * @summary Get full property details for all shortlisted properties
+ */
+export const GetShortlistPropertiesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  pricePerSqft: zod.number().optional(),
+  bhk: zod.string(),
+  area: zod.number(),
+  city: zod.string(),
+  locality: zod.string(),
+  address: zod.string().optional(),
+  propertyType: zod.string(),
+  images: zod.array(zod.string()),
+  amenities: zod.array(zod.string()),
+  verified: zod.boolean(),
+  forRent: zod.boolean(),
+  furnishing: zod.string().optional(),
+  floor: zod.number().optional(),
+  totalFloors: zod.number().optional(),
+  facing: zod.string().optional(),
+  postedAt: zod.string(),
+  contactName: zod.string().optional(),
+  contactPhone: zod.string().optional(),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
+  postedBy: zod.string().optional(),
+  viewCount: zod.number(),
+  active: zod.boolean(),
+});
+export const GetShortlistPropertiesResponse = zod.array(
+  GetShortlistPropertiesResponseItem,
+);
+
+/**
+ * @summary Toggle a property in the shortlist (add if absent, remove if present)
+ */
+export const ToggleShortlistParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ToggleShortlistResponse = zod.object({
+  shortlisted: zod.boolean(),
+  propertyId: zod.number(),
+});
+
+/**
  * @summary Get best verification record for a property
  */
 export const GetVerificationParams = zod.object({

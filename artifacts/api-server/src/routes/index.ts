@@ -9,12 +9,14 @@ import storageRouter from "./storage";
 import subscriptionsRouter from "./subscriptions";
 import aiRouter from "./ai";
 import verificationRouter from "./verification";
+import shortlistRouter from "./shortlist";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(propertiesRouter);
 router.use(verificationRouter);
+router.use(shortlistRouter);
 router.use(citiesRouter);
 router.use(projectsRouter);
 router.use(developersRouter);

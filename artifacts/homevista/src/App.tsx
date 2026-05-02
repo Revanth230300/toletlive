@@ -18,6 +18,8 @@ import EditListing from "@/pages/edit-listing";
 import Pricing from "@/pages/pricing";
 import NotFound from "@/pages/not-found";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { ShortlistProvider } from "@/context/shortlist-context";
+import ShortlistPage from "@/pages/shortlist";
 
 const queryClient = new QueryClient();
 
@@ -205,6 +207,7 @@ function Router() {
           <Route path="/edit-listing/:id">
             {() => <ProtectedRoute component={EditListing} />}
           </Route>
+          <Route path="/shortlist" component={ShortlistPage} />
           <Route path="/pricing" component={Pricing} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
@@ -248,10 +251,12 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
-        <TooltipProvider>
-          <Router />
-          <Toaster />
-        </TooltipProvider>
+        <ShortlistProvider>
+          <TooltipProvider>
+            <Router />
+            <Toaster />
+          </TooltipProvider>
+        </ShortlistProvider>
       </QueryClientProvider>
     </ClerkProvider>
   );
