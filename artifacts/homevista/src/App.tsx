@@ -106,7 +106,7 @@ function AuthCardSkeleton() {
           <div className="h-10 bg-slate-100 rounded-lg w-full" />
           <div className="h-10 bg-slate-100 rounded-lg w-full" />
         </div>
-        <div className="h-11 bg-blue-100 rounded-lg w-full" />
+        <div className="h-11 bg-primary/10 rounded-lg w-full" />
       </div>
       <div className="bg-slate-50/50 px-8 py-4 flex justify-center">
         <div className="h-4 w-48 bg-slate-100 rounded" />
@@ -118,7 +118,7 @@ function AuthCardSkeleton() {
 function SignInPage() {
   const redirectUrl = new URLSearchParams(window.location.search).get("redirect_url") ?? undefined;
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-primary/8 via-emerald-50 to-slate-100 px-4">
       <ClerkLoading>
         <AuthCardSkeleton />
       </ClerkLoading>
@@ -136,7 +136,7 @@ function SignInPage() {
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-primary/8 via-emerald-50 to-slate-100 px-4">
       <ClerkLoading>
         <AuthCardSkeleton />
       </ClerkLoading>
@@ -158,7 +158,7 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
   if (!isLoaded) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin" />
       </div>
     );
   }

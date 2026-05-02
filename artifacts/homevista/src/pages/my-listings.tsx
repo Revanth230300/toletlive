@@ -167,7 +167,7 @@ export default function MyListings() {
         {!isLoading && total > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "Total Listings", value: total, icon: Building2, color: "text-blue-600" },
+              { label: "Total Listings", value: total, icon: Building2, color: "text-primary" },
               { label: "Total Views", value: totalViews.toLocaleString("en-IN"), icon: Eye, color: "text-emerald-600" },
               { label: "For Sale", value: forSale, icon: Home, color: "text-orange-500" },
               { label: "Verified", value: verified, icon: CheckCircle2, color: "text-green-600" },

@@ -296,8 +296,8 @@ export default function PostProperty() {
 
         {/* Draft banner */}
         {draftRestoredAt && (
-          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40 px-4 py-3 text-sm">
-            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 dark:border-primary/30 dark:bg-primary/10 px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-primary dark:text-primary">
               <Save className="h-4 w-4 shrink-0" />
               <span>
                 Draft restored from{" "}
