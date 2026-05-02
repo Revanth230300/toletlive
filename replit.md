@@ -57,6 +57,17 @@ HomeVista is a full-stack Indian real estate portal inspired by Housing.com. Bui
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec (note: after codegen, manually set `lib/api-zod/src/index.ts` to `export * from "./generated/api";` to avoid duplicate exports)
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 
+## Authentication
+
+- **Provider**: Replit-managed Clerk (whitelabel)
+- **Packages**: `@clerk/react` + `@clerk/themes` (frontend), `@clerk/express` + `http-proxy-middleware` (backend)
+- **Proxy middleware**: `artifacts/api-server/src/middlewares/clerkProxyMiddleware.ts` — proxies at `/api/__clerk`, active in production only
+- **ClerkProvider**: wraps the app in `App.tsx` with `shadcn` theme, HomeVista branding, blue color variables
+- **Routes**: `/sign-in/*?` and `/sign-up/*?` — custom branded sign-in/sign-up pages
+- **Navbar**: shows user avatar + dropdown (My Listings, Saved Properties, Sign Out) when signed in; "Sign In" button when signed out
+- **Dev fix**: `clerkJSUrl` is computed from the publishable key to force loading from the actual Clerk FAPI (`vocal-tiger-60.clerk.accounts.dev`) instead of the satellite domain auto-detected from the Replit preview hostname
+- **Logo**: `artifacts/homevista/public/logo.svg` — branded SVG used in Clerk sign-in/sign-up cards
+
 ## Brand
 
 - Primary color: `#0066FF` (electric blue)
