@@ -38,7 +38,7 @@ const CATEGORIES = [
   { label: "Commercial", icon: Store,    href: "/properties" },
 ];
 
-const POPULAR_CITIES = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Chennai", "Pune"];
+const POPULAR_CITIES = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Chennai", "Pune", "Kolkata", "Ahmedabad", "Noida", "Gurugram"];
 
 export default function Home() {
   const [, setLocation] = useLocation();

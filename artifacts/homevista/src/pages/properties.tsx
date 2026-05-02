@@ -15,7 +15,27 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Badge } from "@/components/ui/badge";
 import { formatIndianCurrency } from "@/lib/format";
 
-const CITIES = ["Bengaluru", "Mumbai", "Pune", "Hyderabad", "Chennai", "Delhi NCR", "Kolkata", "Ahmedabad"];
+const CITIES = [
+  // Tier 1 — Major metros
+  "Ahmedabad", "Bengaluru", "Chennai", "Delhi NCR", "Hyderabad", "Kolkata", "Mumbai", "Pune",
+  // Tier 2 — State capitals & large cities
+  "Agartala", "Agra", "Ajmer", "Aligarh", "Allahabad", "Alwar", "Amravati", "Amritsar",
+  "Asansol", "Aurangabad", "Bareilly", "Bhagalpur", "Bhavnagar", "Bhilai", "Bhilwara",
+  "Bhopal", "Bhubaneswar", "Bikaner", "Bilaspur", "Bokaro", "Chandigarh", "Coimbatore",
+  "Cuttack", "Davanagere", "Dehradun", "Dhule", "Durgapur", "Erode", "Faridabad",
+  "Gaya", "Ghaziabad", "Gorakhpur", "Gulbarga", "Guntur", "Gurugram", "Guwahati",
+  "Gwalior", "Howrah", "Hubli-Dharwad", "Indore", "Jabalpur", "Jaipur", "Jalgaon",
+  "Jalandhar", "Jammu", "Jamnagar", "Jamshedpur", "Jhansi", "Jodhpur", "Kakinada",
+  "Kanpur", "Karnal", "Kochi", "Kolhapur", "Kollam", "Kozhikode", "Kota", "Kurnool",
+  "Latur", "Ludhiana", "Lucknow", "Madurai", "Mangaluru", "Mathura", "Meerut",
+  "Moradabad", "Muzaffarpur", "Mysuru", "Nagpur", "Nagercoil", "Nanded", "Nashik",
+  "Navi Mumbai", "Nellore", "Nizamabad", "Noida", "Panipat", "Patna", "Patiala",
+  "Prayagraj", "Raipur", "Rajahmundry", "Rajkot", "Ranchi", "Raurkela", "Rohtak",
+  "Salem", "Saharanpur", "Shimla", "Shimoga", "Siliguri", "Solapur", "Srinagar",
+  "Surat", "Thiruvananthapuram", "Thrissur", "Tiruchirappalli", "Tirunelveli",
+  "Tirupati", "Tiruppur", "Tumkur", "Udaipur", "Ujjain", "Vadodara", "Varanasi",
+  "Vellore", "Vijayawada", "Visakhapatnam", "Warangal",
+];
 const PROPERTY_TYPES = ["Flat/Apartment", "Villa", "Independent House", "Plot", "Builder Floor", "Studio Apartment", "Penthouse", "PG"];
 const BHK_OPTIONS = ["1 BHK", "2 BHK", "3 BHK", "4 BHK", "4+ BHK"];
 
