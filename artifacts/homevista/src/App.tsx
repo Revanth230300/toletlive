@@ -20,6 +20,7 @@ import NotFound from "@/pages/not-found";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { ShortlistProvider } from "@/context/shortlist-context";
 import ShortlistPage from "@/pages/shortlist";
+import About from "@/pages/about";
 
 const queryClient = new QueryClient();
 
@@ -209,6 +210,7 @@ function Router() {
           </Route>
           <Route path="/shortlist" component={ShortlistPage} />
           <Route path="/pricing" component={Pricing} />
+          <Route path="/about" component={About} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />
