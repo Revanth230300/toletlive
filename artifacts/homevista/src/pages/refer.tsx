@@ -1,15 +1,53 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { useAuth, useUser } from "@clerk/react";
 import {
   Gift, Copy, CheckCheck, Share2, Star,
   ArrowRight, Trophy, Upload, Users, Bike,
   Wallet, ClipboardCheck, Medal, Crown, Flame,
-  TrendingUp, MapPin, Calendar,
+  TrendingUp, MapPin, Calendar, IndianRupee, Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+
+function useLiveStats() {
+  const seed = useRef({
+    uploads: 1247 + Math.floor(Math.random() * 80),
+    referrals: 493 + Math.floor(Math.random() * 40),
+  });
+  const [stats, setStats] = useState({
+    uploads: seed.current.uploads,
+    referrals: seed.current.referrals,
+    paid: (seed.current.uploads + seed.current.referrals) * 9,
+  });
+  const [flash, setFlash] = useState<"uploads" | "referrals" | null>(null);
+
+  useEffect(() => {
+    function tick(kind: "uploads" | "referrals") {
+      setStats((prev) => {
+        const next = { ...prev, [kind]: prev[kind] + 1, paid: prev.paid + 9 };
+        return next;
+      });
+      setFlash(kind);
+      setTimeout(() => setFlash(null), 700);
+      scheduleNext(kind);
+    }
+
+    function scheduleNext(kind: "uploads" | "referrals") {
+      const delay = kind === "uploads"
+        ? 4000 + Math.random() * 6000
+        : 7000 + Math.random() * 10000;
+      setTimeout(() => tick(kind), delay);
+    }
+
+    const t1 = setTimeout(() => scheduleNext("uploads"), 3000 + Math.random() * 3000);
+    const t2 = setTimeout(() => scheduleNext("referrals"), 6000 + Math.random() * 5000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  return { stats, flash };
+}
 
 function getReferralCode(userId: string) {
   const clean = userId.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
@@ -113,6 +151,7 @@ export default function Refer() {
     }
   }
 
+  const { stats, flash } = useLiveStats();
   const leaders = period === "weekly" ? WEEKLY_LEADERS : MONTHLY_LEADERS;
   const topThree = leaders.slice(0, 3);
   const rest = leaders.slice(3);
@@ -143,7 +182,7 @@ export default function Refer() {
           <p className="text-white/70 text-sm md:text-base leading-relaxed max-w-xl mx-auto mb-8">
             Join our on-ground field partner network. Upload verified property listings or refer landlords and tenants to tolet.live — and earn ₹9 instantly for each one.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3 mb-10">
             {[
               { label: "Per property upload", value: "₹9" },
               { label: "Per referral", value: "₹9" },
@@ -156,6 +195,56 @@ export default function Refer() {
               </div>
             ))}
           </div>
+
+          {/* ── Live activity counter ── */}
+          <div className="rounded-2xl px-5 py-4 max-w-xl mx-auto"
+            style={{ backgroundColor: "rgba(0,0,0,0.25)", border: "1px solid rgba(255,255,255,0.12)", backdropFilter: "blur(8px)" }}>
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: "#6EE7B7" }} />
+                <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: "#34D399" }} />
+              </span>
+              <span className="text-xs font-semibold text-emerald-300 uppercase tracking-widest">Live today</span>
+              <Activity className="h-3.5 w-3.5 text-emerald-400" />
+            </div>
+            <div className="grid grid-cols-3 divide-x divide-white/10">
+              {[
+                {
+                  icon: <Upload className="h-4 w-4" />,
+                  value: stats.uploads.toLocaleString("en-IN"),
+                  label: "Uploads",
+                  key: "uploads" as const,
+                },
+                {
+                  icon: <Users className="h-4 w-4" />,
+                  value: stats.referrals.toLocaleString("en-IN"),
+                  label: "Referrals",
+                  key: "referrals" as const,
+                },
+                {
+                  icon: <IndianRupee className="h-4 w-4" />,
+                  value: "₹" + stats.paid.toLocaleString("en-IN"),
+                  label: "Paid out",
+                  key: null,
+                },
+              ].map(({ icon, value, label, key }) => (
+                <div key={label} className="flex flex-col items-center gap-1 px-4">
+                  <div className="text-white/50">{icon}</div>
+                  <p
+                    className="text-xl font-extrabold transition-colors duration-300"
+                    style={{
+                      letterSpacing: "-0.02em",
+                      color: key && flash === key ? "#6EE7B7" : "#ffffff",
+                    }}
+                  >
+                    {value}
+                  </p>
+                  <p className="text-[10px] text-white/50 uppercase tracking-widest">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
         </div>
       </section>
 
