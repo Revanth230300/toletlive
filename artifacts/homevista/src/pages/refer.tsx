@@ -258,7 +258,7 @@ export default function Refer() {
           ].map(({ key, label, icon }) => (
             <button
               key={key}
-              onClick={() => setActiveTab(key)}
+              onClick={() => { setActiveTab(key); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               className="flex-1 flex items-center justify-center gap-1.5 py-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-all"
               style={{
                 borderColor: activeTab === key ? "#00754A" : "transparent",
