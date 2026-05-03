@@ -14,6 +14,14 @@ import {
   Store,
   Bell,
   ArrowRight,
+  ShieldCheck,
+  BadgeCheck,
+  Banknote,
+  Star,
+  Upload,
+  Users,
+  Smartphone,
+  CheckCircle2,
 } from "lucide-react";
 import { AiAdvisor } from "@/components/ai-advisor";
 import {
@@ -279,6 +287,69 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Why tolet.live ── */}
+      <section className="py-14 md:py-20 px-4 md:px-6 border-t border-border/40">
+        <div className="container">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "#00754A", letterSpacing: "0.08em" }}>Why choose us</p>
+            <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>India's most honest rental portal</h2>
+            <p className="text-muted-foreground text-sm mt-2 max-w-lg mx-auto">Half of rental listings in India are fake. We built tolet.live to change that — one verified listing at a time.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              { icon: <BadgeCheck className="h-6 w-6" style={{ color: "#00754A" }} />, title: "Verified Listings", desc: "Every property is physically verified by our field partners before going live." },
+              { icon: <ShieldCheck className="h-6 w-6" style={{ color: "#00754A" }} />, title: "Fraud Protection", desc: "AI-powered fraud detection flags suspicious listings before you ever see them." },
+              { icon: <Banknote className="h-6 w-6" style={{ color: "#00754A" }} />, title: "Zero Brokerage", desc: "Connect directly with owners. No middlemen, no hidden charges, no surprise fees." },
+              { icon: <Smartphone className="h-6 w-6" style={{ color: "#00754A" }} />, title: "Instant Alerts", desc: "Get notified the moment a new property matching your needs is listed." },
+            ].map(({ icon, title, desc }) => (
+              <div key={title} className="bg-white dark:bg-card rounded-2xl border border-border/50 p-5 shadow-sm hover:shadow-md transition-shadow">
+                <div className="h-11 w-11 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: "#d4e9e2" }}>
+                  {icon}
+                </div>
+                <h3 className="font-bold text-sm mb-1.5">{title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── How it works ── */}
+      <section className="py-14 md:py-20 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>
+        <div className="container max-w-4xl">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "#00754A", letterSpacing: "0.08em" }}>Simple process</p>
+            <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>Find your home in 3 steps</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            <div className="hidden md:block absolute top-10 left-[calc(16.6%+1rem)] right-[calc(16.6%+1rem)] h-px border-t-2 border-dashed border-emerald-200 z-0" />
+            {[
+              { n: "01", icon: <Search className="h-6 w-6 text-white" />, title: "Search", desc: "Browse thousands of verified properties filtered by city, budget, BHK, and more." },
+              { n: "02", icon: <BadgeCheck className="h-6 w-6 text-white" />, title: "Verify", desc: "Read field-partner verified details, photos, and walk reports — no surprises." },
+              { n: "03", icon: <Key className="h-6 w-6 text-white" />, title: "Move in", desc: "Contact the owner directly, schedule a visit, and get the keys — zero brokerage." },
+            ].map(({ n, icon, title, desc }) => (
+              <div key={n} className="flex flex-col items-center text-center relative z-10">
+                <div className="h-16 w-16 rounded-2xl flex items-center justify-center mb-5 shadow-lg" style={{ backgroundColor: "#00754A" }}>
+                  {icon}
+                </div>
+                <span className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#00754A" }}>{n}</span>
+                <h3 className="font-bold text-base mb-2">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-[220px]">{desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-10">
+            <Button
+              onClick={() => setLocation("/properties")}
+              className="font-semibold px-8 rounded-full"
+              style={{ backgroundColor: "#00754A", color: "#fff" }}
+            >
+              Start Searching <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* ── AI Property Advisor ── */}
       <AiAdvisor />
 
@@ -323,6 +394,81 @@ export default function Home() {
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Testimonials ── */}
+      <section className="py-14 md:py-20 px-4 md:px-6 border-t border-border/40">
+        <div className="container">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "#00754A", letterSpacing: "0.08em" }}>Real stories</p>
+            <h2 className="text-2xl md:text-3xl font-bold" style={{ letterSpacing: "-0.02em" }}>Trusted by families across India</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { name: "Priya Sharma", city: "Bengaluru", role: "Tenant", quote: "Found a verified 2BHK in Koramangala within 3 days. No broker, no fake photos, no drama. The walk report saved me from a scam listing.", stars: 5 },
+              { name: "Ramesh Nair", city: "Hyderabad", role: "Landlord", quote: "Listed my flat and got 12 genuine inquiries in a week. tolet.live only shows verified tenants — no time-wasters. Rented it in 10 days.", stars: 5 },
+              { name: "Aisha Khan", city: "Mumbai", role: "Tenant", quote: "The AI advisor understood exactly what I needed and shortlisted 4 options. Moved into my dream flat in Andheri without paying a single rupee in brokerage.", stars: 5 },
+            ].map(({ name, city, role, quote, stars }) => (
+              <div key={name} className="bg-white dark:bg-card rounded-2xl border border-border/50 p-6 shadow-sm flex flex-col gap-4">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: stars }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-current" style={{ color: "#F59E0B" }} />
+                  ))}
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed flex-1">"{quote}"</p>
+                <div className="flex items-center gap-3 pt-3 border-t border-border/40">
+                  <div className="h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm text-white shrink-0"
+                    style={{ backgroundColor: "#00754A" }}>
+                    {name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">{name}</p>
+                    <p className="text-xs text-muted-foreground">{role} · {city}</p>
+                  </div>
+                  <CheckCircle2 className="h-4 w-4 ml-auto shrink-0" style={{ color: "#00754A" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Field Partner CTA ── */}
+      <section className="py-12 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>
+        <div className="container max-w-4xl">
+          <div className="rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6"
+            style={{ background: "linear-gradient(135deg, #1E3932 0%, #00754A 100%)" }}>
+            <div className="flex-1 text-center md:text-left">
+              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300 mb-2">Earn from home</p>
+              <h3 className="text-xl md:text-2xl font-bold text-white mb-2" style={{ letterSpacing: "-0.02em" }}>
+                Become a Field Partner. Earn ₹9 per listing.
+              </h3>
+              <p className="text-white/70 text-sm leading-relaxed max-w-md">
+                Join 1,200+ field partners earning daily by uploading verified property listings in their neighbourhood. No investment, no targets.
+              </p>
+              <div className="flex flex-wrap gap-4 mt-4 justify-center md:justify-start">
+                {[
+                  { icon: <Upload className="h-4 w-4" />, text: "₹9 per upload" },
+                  { icon: <Users className="h-4 w-4" />, text: "₹9 per referral" },
+                  { icon: <Banknote className="h-4 w-4" />, text: "Withdraw via UPI" },
+                ].map(({ icon, text }) => (
+                  <div key={text} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
+                    {icon} {text}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="shrink-0">
+              <Button
+                onClick={() => setLocation("/refer")}
+                className="font-semibold px-8 py-3 rounded-full text-sm"
+                style={{ backgroundColor: "#fff", color: "#006241" }}
+              >
+                Join Field Partner Program <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </div>
           </div>
         </div>
       </section>
