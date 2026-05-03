@@ -289,9 +289,8 @@ export default function Home() {
       </section>
 
       {/* Ad slot 1 — between Featured Properties and Why tolet.live */}
-      {/* Replace slot value with your Ad Unit ID from AdSense dashboard */}
       <div className="py-4 px-4 md:px-6">
-        <AdSlot slot="SLOT_ID_1" format="horizontal" />
+        <AdSlot slot="6457902173" format="horizontal" />
       </div>
 
       {/* ── Why tolet.live ── */}
@@ -406,9 +405,8 @@ export default function Home() {
       </section>
 
       {/* Ad slot 2 — between Popular Cities and Testimonials */}
-      {/* Replace slot value with your Ad Unit ID from AdSense dashboard */}
       <div className="py-4 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>
-        <AdSlot slot="SLOT_ID_2" format="horizontal" />
+        <AdSlot slot="6457902174" format="horizontal" />
       </div>
 
       {/* ── Testimonials ── */}
@@ -568,9 +566,8 @@ export default function Home() {
       )}
 
       {/* Ad slot 3 — between Trending Projects and Market Trends */}
-      {/* Replace slot value with your Ad Unit ID from AdSense dashboard */}
       <div className="py-4 px-4 md:px-6">
-        <AdSlot slot="SLOT_ID_3" format="horizontal" />
+        <AdSlot slot="6457902175" format="horizontal" />
       </div>
 
       {/* ── Market Trends + Developers ── */}
