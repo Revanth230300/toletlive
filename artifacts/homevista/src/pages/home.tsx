@@ -37,6 +37,7 @@ import { Card } from "@/components/ui/card";
 import { PropertyCard } from "@/components/property-card";
 import { ProjectCard } from "@/components/project-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdSlot } from "@/components/ad-slot";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 const CATEGORIES = [
@@ -287,6 +288,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Ad slot 1 — between Featured Properties and Why tolet.live */}
+      <div className="py-4 px-4 md:px-6">
+        <AdSlot size="leaderboard" />
+      </div>
+
       {/* ── Why tolet.live ── */}
       <section className="py-14 md:py-20 px-4 md:px-6 border-t border-border/40">
         <div className="container">
@@ -397,6 +403,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Ad slot 2 — between Popular Cities and Testimonials */}
+      <div className="py-4 px-4 md:px-6" style={{ backgroundColor: "#f2f0eb" }}>
+        <AdSlot size="leaderboard" />
+      </div>
 
       {/* ── Testimonials ── */}
       <section className="py-14 md:py-20 px-4 md:px-6 border-t border-border/40">
@@ -553,6 +564,11 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* Ad slot 3 — between Trending Projects and Market Trends */}
+      <div className="py-4 px-4 md:px-6">
+        <AdSlot size="leaderboard" />
+      </div>
 
       {/* ── Market Trends + Developers ── */}
       <section className="py-12 md:py-16 px-4 md:px-6 pb-20 md:pb-16" style={{ backgroundColor: "#f2f0eb" }}>
